@@ -24,6 +24,10 @@ changes; it does not by itself mean a binary has been published or tested in a D
   non-notarized tester build; older macOS and Ableton need tester confirmation.
 - Verified Mac tester artifact: `b7.1-b6903ff` (GitHub run 7); recorded its
   download and checks in README/PROGRESS with a documentation-only follow-up.
+- Published the verified rerun `b7.2-b6903ff` as a public GitHub Release asset
+  and put the download and Finder/Ableton steps at the top of the README.
+  The release ZIP matches the Actions artifact SHA-256.
+  [OrbitalPan 0.2.2 release](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.2)
 
 ## 0.2.1 — version identification and tester handoff
 

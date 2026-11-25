@@ -1,6 +1,42 @@
 # OrbitalPan
 
-OrbitalPan is a stereo VST3 audio effect for Ableton Live and other VST3 hosts. Drag the orange point around the circular pad to place the signal from left to right and from front to back.
+OrbitalPan is a stereo VST3 audio effect for Ableton Live and other VST3 hosts.
+
+## Download and install on Mac
+
+**[Download OrbitalPan for macOS](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.2/OrbitalPan-v0.2.2-b7.2-b6903ff-macOS-Universal.zip)** · [Latest release and instructions](https://github.com/jwiley21/FirstPlugin/releases/latest)
+
+The ZIP works for Apple silicon and Intel and downloads without a GitHub account.
+It targets macOS 11+ on Apple silicon and macOS 10.13+ on Intel. Use Live 10.1+
+for VST3 or Live 11.1+ for native Apple silicon. Check your version of Live's
+own macOS requirements.
+
+1. Quit Ableton Live and unzip the download in Finder.
+2. In Finder, press **Command+Shift+G** and go to `~/Library/Audio/Plug-Ins/`.
+   Open the `VST3` folder or create it if needed.
+3. If you installed an older OrbitalPan, move its `.vst3` out of both
+   `~/Library/Audio/Plug-Ins/VST3/` and `/Library/Audio/Plug-Ins/VST3/`.
+   Copy the whole `OrbitalPan-v0.2.2-b7.2-b6903ff.vst3` bundle into your user
+   `VST3` folder.
+4. Open Live and go to **Settings / Preferences → Plug-Ins**. Turn on
+   **Use VST3 Plug-In System Folders** and click **Rescan**. Search for
+   **OrbitalPan** in Live's **Plug-ins** browser and drag it onto an audio track.
+
+Use Finder for the copy and Live's **Plug-ins** browser to load the effect.
+If it does not appear, hold **Option** while clicking **Rescan**. If macOS
+blocks this ad-hoc signed tester build, follow the steps for this bundle in
+the included `READ-ME-FIRST.txt`. If it still fails, send the exact error,
+your macOS and Live versions, and `BUILD-INFO.txt`.
+[Ableton's macOS plug-in guide](https://help.ableton.com/hc/en-us/articles/209068929-Using-AU-and-VST-plug-ins-on-macOS)
+
+The released ZIP passed audio tests and plug-in loading checks on Apple
+silicon and under Intel Rosetta. The tester's Ableton run is pending.
+[Mac CI results](https://github.com/jwiley21/FirstPlugin/actions/runs/42260131512/attempts/2)
+
+## Controls
+
+Drag the orange point around the circular pad to place the signal from left
+to right and from front to back.
 
 - Left/right uses equal-power stereo panning.
 - Moving toward the front makes the signal slightly brighter and louder.
@@ -23,41 +59,15 @@ Current project details:
 - Windows: 0.2 builds with Visual Studio 2022 and passes the audio regression suite; the previous version was tested in Ableton Live, and 0.2 still needs DAW listening/automation checks
 - macOS: the instructions below target both Apple silicon and Intel Macs, but the target Mac still needs to be tested
 
-## Send a compiled Mac build to a tester
+## Preparing future Mac tester downloads
 
-Latest verified tester download: **[OrbitalPan 0.2.2, build b7.1-b6903ff](https://github.com/jwiley21/FirstPlugin/actions/runs/42260131512/artifacts/13524528678)**
-(GitHub artifact retained until December 6, 2026). Its actual bundle is
-`OrbitalPan-v0.2.2-b7.1-b6903ff.vst3`. Mac CI passed native/Rosetta audio tests
-and loaded the extracted versioned bundle in both modes. This is not yet
-tester-confirmed in Ableton or on older macOS. You can forward the ZIP directly.
-
-The [Mac tester workflow](.github/workflows/macos-tester.yml) builds a universal VST3 containing both Apple silicon (`arm64`) and Intel (`x86_64`) code. Your tester does **not** need to compile it or install development tools. The original 0.2.0 Mac workflow succeeded (reported by the user). Each new update still needs its own successful run before its download is available.
-
-1. Push the source changes and `.github/workflows/macos-tester.yml` to `main` on GitHub.
-2. Open the repository's **Actions** tab and select **Build Mac tester download**. It starts automatically after the push; **Run workflow** can also start a new build.
-3. Wait for a green run. The workflow builds the plugin, runs audio regressions on Apple silicon and Intel code under Rosetta, checks both architectures and minimum OS versions, and loads the renamed VST3 after extracting the final ZIP (including audio, state and editor smoke tests).
-4. Download the versioned **OrbitalPan-v…-macOS-Universal.zip** from the run's **Artifacts** section. Downloads are retained for 30 days. You can send the ZIP directly to your friend, so he does not need GitHub access.
-5. He extracts it and follows `READ-ME-FIRST.txt`: move older OrbitalPan bundles out of both user/system VST3 folders, then copy the new **versioned `.vst3` bundle** into `~/Library/Audio/Plug-Ins/VST3/`, then enable VST3 system folders and rescan in Live. The package targets Intel macOS 10.13+ and Apple silicon macOS 11+; Live 10.1+ is required for VST3 (Live 11.1+ for native Apple silicon). The DAW's own OS requirements also apply.
-
-This workflow produces an **ad-hoc signed tester build**, not a Developer ID signed/notarized public release. macOS may block a downloaded tester build; the included [tester instructions](packaging/MAC-TESTER-README.txt) explain a narrowly scoped workaround for this plugin. A smoother public download requires Developer ID signing and Apple notarization. The Windows ZIP cannot be used on a Mac.
-
-**Greyed-out file or “wrong file type”?** A `.vst3` is a plugin bundle, not a
-Live Set or an application. Copy the complete bundle with Finder into the VST3
-folder; enable system VST3 folders and load OrbitalPan from Live's **Plug-ins**
-browser. Do not use Open/Import or select the `.vst3` in a folder chooser.
-Download the **Mac tester artifact**, not Code > Download ZIP (source), a
-Windows build, or `__MACOSX` metadata. Live before 10.1 cannot load VST3.
-An exact error, Mac chip/macOS version, Live version and build ID are needed
-to distinguish a format problem from quarantine or a stale install.
-
-**Why keep the ZIP?** A macOS `.vst3` looks like one file in Finder but is a
-directory containing code and resources. GitHub cannot deliver that directory
-as one raw `.vst3` file while preserving the bundle. The ZIP preserves it;
-a disk image (`.dmg`) or installer (`.pkg`) could be added in a future task.
-This update keeps ZIP delivery. `archive: false` uploads the already-created
-ZIP directly, avoiding an extra outer ZIP.
-
-GitHub supplies [Mac runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), and JUCE supports [universal CMake builds](https://github.com/juce-framework/JUCE/blob/8.0.12/docs/CMake%20API.md). Apple's [Developer ID documentation](https://developer.apple.com/developer-id/) explains signing downloaded plug-ins. The compilation instructions below remain available for anyone who prefers building locally.
+Run the [Mac tester workflow](.github/workflows/macos-tester.yml) from
+**Actions → Build Mac tester download** or push a source update to `main`.
+The workflow verifies the extracted ZIP and runs the audio and plug-in tests.
+Download the versioned ZIP from the successful run's **Artifacts** section
+while signed in. Artifacts expire after 30 days. For a shareable download,
+attach the verified ZIP as a GitHub Release asset and update the direct link
+above.
 
 ## Versions, progress, and tester feedback
 
@@ -106,9 +116,9 @@ can label a manual tester build; use only letters, digits, dots, hyphens or unde
 Ask testers to include their **version + build ID**, Mac chip, macOS/Ableton
 versions, sample rate, buffer size, and reproduction steps with every report.
 
-## macOS: build and install for Ableton Live
+## macOS: build from source
 
-These instructions are intentionally written for a non-technical user. Follow them in order. Do not open Ableton Live until the build is finished.
+Use these steps if you need to compile OrbitalPan locally. The Mac tester download above is ready to install.
 
 ### 1. Open Terminal
 
