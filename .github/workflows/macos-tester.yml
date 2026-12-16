@@ -66,22 +66,23 @@ jobs:
           mkdir -p "$package"
           ditto "$bundle" "$package/$plugin_name"
           codesign --verify --strict --verbose=2 "$package/$plugin_name"
-          cp build/mac-tester/generated/READ-ME-FIRST.txt "$package/READ-ME-FIRST.txt"
-          cp build/mac-tester/generated/BUILD-INFO.txt "$package/BUILD-INFO.txt"
-          cp CHANGELOG.md "$package/CHANGELOG.md"
-          cp QUALITY_REVIEW.md "$package/QUALITY_REVIEW.md"
-          git rev-parse HEAD > "$package/SOURCE-COMMIT.txt"
+          cat build/mac-tester/generated/{READ-ME-FIRST,BUILD-INFO}.txt > "$package/READ-ME-FIRST.txt"
           # Zip on macOS before uploading so executable permissions and bundle
           # structure survive the download and forwarding to a tester.
-          ditto -c -k --sequesterRsrc --keepParent \
-            "$package" "$archive"
+          ditto -c -k --norsrc --keepParent "$package" "$archive"
           unzip -t "$archive"
+          version="$(tr -d '\r\n' < VERSION)"
+          python3 packaging/verify-macos-zip.py "$archive" "$version" \
+            "b${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA:0:7}" "$GITHUB_SHA"
           # Verify what the tester extracts, including the renamed bundle.
           extracted="build/mac-tester/roundtrip"
           mkdir -p "$extracted"
           ditto -x -k "$archive" "$extracted"
-          installed="$PWD/$extracted/$package_name/$plugin_name"
-          version="$(cat VERSION | tr -d '\r\n')"
+          # Simulate the Finder copy to a clean user's VST3 folder.
+          plugins="$PWD/$extracted/Test User/Library/Audio/Plug-Ins/VST3"
+          mkdir -p "$plugins"
+          installed="$plugins/$plugin_name"
+          ditto "$extracted/$package_name/$plugin_name" "$installed"
           python3 packaging/verify-macos-bundle.py "$installed" "$version"
           loader="$(cat build/mac-tester/generated/plugin-test-path-Release.txt)"
           arch -arm64 "$loader" "$installed" "$version"

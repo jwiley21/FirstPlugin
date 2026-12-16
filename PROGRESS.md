@@ -1,10 +1,25 @@
 # OrbitalPan progress and AI handoff
 
-Last updated 2026-11-25. Release history is in CHANGELOG.md.
+Last updated 2026-12-16. Release history is in CHANGELOG.md.
 
-## Current state
+## 0.2.3 Mac discovery update
 
-- Source version **0.2.2**. Mac tester build **b7.2-b6903ff** is pushed,
+- Source prepared for Mac CI. Publication and Ableton confirmation pending.
+  Tester reports that Live may not have found OrbitalPan. Exact error, chip,
+  macOS and Live versions unknown. No confirmed binary defect.
+- Simplified ZIP to the versioned VST3 and one guide with generated build info.
+  Check exact ZIP contents and identity, simulate a Finder install, scan the
+  folder and test audio and non-default Width recall in a fresh VST3 instance.
+  DSP, controls and identifiers unchanged.
+- Locally verified the 0.2.2 public download hash, integrity, executable mode
+  and both Mach-O minima. Workflow YAML and all five Bash steps parsed.
+  ZIP fixtures passed, including rejection of extras, missing files, duplicates,
+  lost execute permissions and wrong class IDs. Minimum OS and dependency
+  fixtures passed. Windows MSVC standard headers unavailable.
+
+## Previous release
+
+- **0.2.2**. Mac tester build **b7.2-b6903ff** is pushed,
   CI-built, and published in the public `v0.2.2` GitHub Release. The tag points
   to the exact build source, `b6903ff0532430aff78195aa9934e866ecd9cc9a`.
   [Release and installation instructions](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.2)

@@ -20,7 +20,7 @@ def verify(bundle, version):
     binary = bundle / "Contents/MacOS/OrbitalPan"
     assert os.access(binary, os.X_OK), "Bundle executable lost execute permissions"
     run("lipo", str(binary), "-verify_arch", "arm64", "x86_64")
-    run("codesign", "--verify", "--strict", "--verbose=2", str(bundle))
+    run("codesign", "--verify", "--strict", "--all-architectures", "--verbose=2", str(bundle))
     for arch, expected in (("x86_64", (10, 13)), ("arm64", (11, 0))):
         commands = run("otool", "-arch", arch, "-l", str(binary))
         minima = re.findall(

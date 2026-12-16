@@ -5,6 +5,17 @@ individual pushes and reruns, even when they have the same semantic version.
 `VERSION` is authoritative for the current source tree. A version entry records
 changes; it does not by itself mean a binary has been published or tested in a DAW.
 
+## 0.2.3 — Mac installation and discovery
+
+- Ship only the versioned universal VST3 and one installation guide containing
+  the generated build information. Check the ZIP contents, executable mode,
+  VST3 class IDs, versions and build metadata before upload.
+- Copy the extracted bundle to a clean test VST3 folder and require the host
+  to discover it there. Exercise neutral and widened audio, then restore Width
+  in a fresh instance at a different sample rate and buffer size.
+- No changes to processing, parameters or plug-in identity. The reported
+  Ableton discovery issue still needs confirmation on the tester's Mac.
+
 ## 0.2.2 — Mac compatibility and package verification
 
 - Broadened the Intel deployment target from macOS 11 to macOS 10.13;
