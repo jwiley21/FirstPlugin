@@ -15,6 +15,9 @@ changes; it does not by itself mean a binary has been published or tested in a D
   in a fresh instance at a different sample rate and buffer size.
 - No changes to processing, parameters or plug-in identity. The reported
   Ableton discovery issue still needs confirmation on the tester's Mac.
+- Added an optional checksum-verified installer outside the ZIP and a
+  manual workflow for install, upgrade and pluginval tests on native Intel
+  and Apple silicon runners.
 
 ## 0.2.2 — Mac compatibility and package verification
 

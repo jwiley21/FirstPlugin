@@ -4,7 +4,8 @@ Last updated 2026-12-16. Release history is in CHANGELOG.md.
 
 ## 0.2.3 Mac discovery update
 
-- Source prepared for Mac CI. Publication and Ableton confirmation pending.
+- Source pushed at `40cca62`. Mac run 49727109028 in progress at this update.
+  Publication and Ableton confirmation pending.
   Tester reports that Live may not have found OrbitalPan. Exact error, chip,
   macOS and Live versions unknown. No confirmed binary defect.
 - Simplified ZIP to the versioned VST3 and one guide with generated build info.
@@ -16,6 +17,9 @@ Last updated 2026-12-16. Release history is in CHANGELOG.md.
   ZIP fixtures passed, including rejection of extras, missing files, duplicates,
   lost execute permissions and wrong class IDs. Minimum OS and dependency
   fixtures passed. Windows MSVC standard headers unavailable.
+- Added an optional Mac installation helper and manual native Intel and
+  Apple silicon pluginval workflow. YAML and Bash syntax checked locally.
+  Installer and independent host checks pending.
 
 ## Previous release
 
