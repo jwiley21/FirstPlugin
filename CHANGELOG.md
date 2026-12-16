@@ -18,6 +18,8 @@ changes; it does not by itself mean a binary has been published or tested in a D
 - Added an optional checksum-verified installer outside the ZIP and a
   manual workflow for install, upgrade and pluginval tests on native Intel
   and Apple silicon runners.
+- Published `b8.1-40cca62` as the v0.2.3 GitHub Release. Updated the README
+  with the install link after the public ZIP passed both native install tests.
 
 ## 0.2.2 — Mac compatibility and package verification
 

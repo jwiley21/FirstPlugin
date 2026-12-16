@@ -4,34 +4,37 @@ OrbitalPan is a stereo VST3 audio effect for Ableton Live and other VST3 hosts.
 
 ## Download and install on Mac
 
-**[Download OrbitalPan for macOS](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.2/OrbitalPan-v0.2.2-b7.2-b6903ff-macOS-Universal.zip)** · [Latest release and instructions](https://github.com/jwiley21/FirstPlugin/releases/latest)
+**[Install OrbitalPan v0.2.3 on Mac](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.3)** ? [Download the universal ZIP](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.3/OrbitalPan-v0.2.3-b8.1-40cca62-macOS-Universal.zip)
 
-The ZIP works for Apple silicon and Intel and downloads without a GitHub account.
-It targets macOS 11+ on Apple silicon and macOS 10.13+ on Intel. Use Live 10.1+
-for VST3 or Live 11.1+ for native Apple silicon. Check your version of Live's
-own macOS requirements.
+If Live couldn't find OrbitalPan, try **Install with one paste** on the release
+page. Quit Live first. The installer verifies the download, backs up existing
+OrbitalPan bundles in your user VST3 folder and installs the new copy. If
+there's a system-wide copy, move it outside the plug-in folders first.
 
-1. Quit Ableton Live and unzip the download in Finder.
-2. In Finder, press **Command+Shift+G** and go to `~/Library/Audio/Plug-Ins/`.
-   Open the `VST3` folder or create it if needed.
-3. If you installed an older OrbitalPan, move its `.vst3` out of both
-   `~/Library/Audio/Plug-Ins/VST3/` and `/Library/Audio/Plug-Ins/VST3/`.
-   Copy the whole `OrbitalPan-v0.2.2-b7.2-b6903ff.vst3` bundle into your user
-   `VST3` folder.
-4. Open Live and go to **Settings / Preferences → Plug-Ins**. Turn on
-   **Use VST3 Plug-In System Folders** and click **Rescan**. Search for
-   **OrbitalPan** in Live's **Plug-ins** browser and drag it onto an audio track.
+**To install manually instead**, unzip the download in Finder. Move any older
+OrbitalPan plug-ins out of both folders below. Press **Command + Shift + G**
+to open each folder. Copy the entire `OrbitalPan-v0.2.3-b8.1-40cca62.vst3`
+bundle into the **first folder only**, creating it if necessary.
 
-Use Finder for the copy and Live's **Plug-ins** browser to load the effect.
-If it does not appear, hold **Option** while clicking **Rescan**. If macOS
-blocks this ad-hoc signed tester build, follow the steps for this bundle in
-the included `READ-ME-FIRST.txt`. If it still fails, send the exact error,
-your macOS and Live versions, and `BUILD-INFO.txt`.
-[Ableton's macOS plug-in guide](https://help.ableton.com/hc/en-us/articles/209068929-Using-AU-and-VST-plug-ins-on-macOS)
+- `~/Library/Audio/Plug-Ins/VST3/`
+- `/Library/Audio/Plug-Ins/VST3/`
 
-The released ZIP passed audio tests and plug-in loading checks on Apple
-silicon and under Intel Rosetta. The tester's Ableton run is pending.
-[Mac CI results](https://github.com/jwiley21/FirstPlugin/actions/runs/42260131512/attempts/2)
+**In Ableton Live**, open Settings or Preferences ? Plug-Ins and turn on
+**Use VST3 Plug-In System Folders**. Hold **Option** while clicking **Rescan**.
+Wait for indexing to finish, search for **OrbitalPan** under **Plug-ins**,
+then drag it onto an audio track. Play audio and turn up Width.
+[See Ableton's troubleshooting steps](https://help.ableton.com/hc/en-us/articles/115000349184-VST-AU-plug-in-doesn-t-appear-in-Live-s-Browser).
+
+This tester build is ad-hoc signed and lacks Apple notarization. If macOS
+blocks it, see `READ-ME-FIRST.txt` in the ZIP. For persistent problems, send
+the exact error, your Mac chip, macOS and Live versions, and the build shown
+in the guide or editor header.
+
+Targets Intel macOS 10.13+ and Apple silicon macOS 11+. Use Live 10.1+ for
+VST3 or Live 11.1+ for native Apple silicon. Live's OS requirements apply.
+[Mac audio and host tests](https://github.com/jwiley21/FirstPlugin/actions/runs/49727109028)
+and [installer and pluginval tests](https://github.com/jwiley21/FirstPlugin/actions/runs/49728621238)
+passed. Testing in Live on the DJ's Mac remains open.
 
 ## Controls
 
@@ -63,11 +66,21 @@ Current project details:
 
 Run the [Mac tester workflow](.github/workflows/macos-tester.yml) from
 **Actions → Build Mac tester download** or push a source update to `main`.
-The workflow verifies the extracted ZIP and runs the audio and plug-in tests.
-Download the versioned ZIP from the successful run's **Artifacts** section
-while signed in. Artifacts expire after 30 days. For a shareable download,
-attach the verified ZIP as a GitHub Release asset and update the direct link
-above.
+The workflow checks the ZIP contents and copies the extracted plug-in to
+a clean VST3 folder. The test host must discover the plug-in there, process
+audio and reload saved settings on Apple silicon and under Rosetta.
+
+For a successful push to `main`, run [Check Mac installation with pluginval](.github/workflows/macos-install.yml)
+with the numeric build run ID from its URL. The job checks the installer in a
+temporary home folder on Intel and Apple silicon. It tests a bad checksum,
+a clean install, and replacement of an older copy, then runs pluginval.
+The optional public download check requires a published release.
+
+Download the versioned ZIP from the build's **Artifacts** section while signed
+in. Artifacts expire after 30 days. Attach that exact ZIP to a GitHub Release
+tagged at the tested source commit. Match the ZIP SHA-256 to the artifact
+digest, refresh the installer command and download link for the new build,
+then repeat the install check with the public download enabled.
 
 ## Versions, progress, and tester feedback
 
@@ -75,25 +88,26 @@ above.
 work, and tester feedback. [AGENTS.md](AGENTS.md) tells future AI contributors how
 to maintain it. [CHANGELOG.md](CHANGELOG.md) records changes by release version.
 
-`VERSION` is the source of the release number, currently `0.2.2`. CMake uses it
+`VERSION` is the source of the release number, currently `0.2.3`. CMake uses it
 for the plugin's version metadata and visible header. Each GitHub build also gets
 an automatic ID using the workflow run number, rerun attempt, and short commit.
 For example (illustrative):
 
 ```text
-OrbitalPan-v0.2.2-b12.1-abc1234-macOS-Universal.zip
+OrbitalPan-v0.2.3-b12.1-abc1234-macOS-Universal.zip
 ```
 
 The next push gets a different build number even if VERSION is unchanged.
 Rerunning the same build changes the attempt (`b12.2-abc1234`). These identifiers
 use GitHub's documented [run variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
-The package includes `BUILD-INFO.txt`, `CHANGELOG.md`, and the source commit. The
-plugin header shows the same version/build so testers can spot a stale install.
+The package contains the plug-in and one guide. The workflow appends the
+generated `BUILD-INFO.txt` to `READ-ME-FIRST.txt` so testers can compare the
+build and source commit with the version and build in the plug-in header.
 
 The actual plugin inside that ZIP is named:
 
 ```text
-OrbitalPan-v0.2.2-b12.1-abc1234.vst3
+OrbitalPan-v0.2.3-b12.1-abc1234.vst3
 ```
 
 The version/build appears on the **ZIP, enclosing folder, actual .vst3 bundle,
@@ -241,10 +255,10 @@ cmake --build build-mac --config Release --parallel
 2. Check that **Use VST3 Plug-In System Folders** is on.
 3. Wait a few minutes for indexing to finish.
 4. Hold **Option** while clicking **Rescan** to perform a deep rescan.
-5. Confirm the plug-in folder exists with:
+5. Check for missing or duplicate copies in both VST3 folders with:
 
    ```bash
-   ls "$HOME/Library/Audio/Plug-Ins/VST3/OrbitalPan.vst3"
+   find "$HOME/Library/Audio/Plug-Ins/VST3" /Library/Audio/Plug-Ins/VST3 -iname 'OrbitalPan*.vst3' -prune -print
    ```
 
 On Apple silicon, Live 11.1 and newer only loads VST3 plug-ins built for Apple silicon when Live itself is running natively. This guide builds OrbitalPan natively on the Mac where the commands are run. See Ableton's [Apple silicon plug-in guidance](https://help.ableton.com/hc/en-us/articles/4410323149074-Plug-ins-on-Mac-in-Live-11-1-and-later).
