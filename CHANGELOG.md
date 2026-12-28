@@ -5,6 +5,12 @@ individual pushes and reruns, even when they have the same semantic version.
 `VERSION` is authoritative for the current source tree. A version entry records
 changes; it does not by itself mean a binary has been published or tested in a DAW.
 
+## 0.2.4 — Mac VST3 installer
+
+- Give the Mac installer build its own version in the filename, plug-in
+  metadata and editor so testers can distinguish it from the 0.2.3 ZIP.
+  Audio processing, controls and VST3 identity are unchanged.
+
 ## 0.2.3 — Mac installation and discovery
 
 - Ship only the versioned universal VST3 and one installation guide containing

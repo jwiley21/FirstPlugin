@@ -1,6 +1,14 @@
 # OrbitalPan progress and AI handoff
 
-Last updated 2026-12-16. Release history is in CHANGELOG.md.
+Last updated 2026-12-28. Release history is in CHANGELOG.md.
+
+## Mac installer in progress
+
+- Local source bumped to 0.2.4 for a VST3-only installer. The DJ reported
+  that a folder opened during a drag in Finder. No security alert confirmed.
+  The requested setup should avoid Terminal and manual copying.
+- Verified main matches origin and checked release access. Build, package,
+  installation tests and publication are pending. Previous release below.
 
 ## Current Mac download
 
