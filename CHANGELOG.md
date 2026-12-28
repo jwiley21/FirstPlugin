@@ -17,6 +17,8 @@ changes; it does not by itself mean a binary has been published or tested in a D
 - Check the installer payload against the tested plug-in and exercise clean
   installs, upgrades, reinstalls and pluginval on native Intel and Apple
   silicon runners before publication. The tester PKG is unsigned.
+- Published `b9.1-59ffbe9` as the v0.2.4 GitHub Release. Updated the README
+  to point directly to the verified, account-free PKG download.
 
 ## 0.2.3 — Mac installation and discovery
 
