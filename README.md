@@ -70,17 +70,19 @@ The workflow checks the ZIP contents and copies the extracted plug-in to
 a clean VST3 folder. The test host must discover the plug-in there, process
 audio and reload saved settings on Apple silicon and under Rosetta.
 
-For a successful push to `main`, run [Check Mac installation with pluginval](.github/workflows/macos-install.yml)
-with the numeric build run ID from its URL. The job checks the installer in a
-temporary home folder on Intel and Apple silicon. It tests a bad checksum,
-a clean install, and replacement of an older copy, then runs pluginval.
-The optional public download check requires a published release.
+After a successful push build on `main`, run [Package and test Mac VST3 installer](.github/workflows/macos-package.yml)
+with the numeric Mac build run ID from its URL. This workflow checks the ZIP
+digest, builds a PKG containing only the verified VST3 and compares the
+expanded payload to the source. On disposable Intel and Apple silicon runners
+it installs the PKG, tests backups and reinstallation, and runs pluginval.
+The older [ZIP installation check](.github/workflows/macos-install.yml)
+is for the separate shell installer.
 
-Download the versioned ZIP from the build's **Artifacts** section while signed
-in. Artifacts expire after 30 days. Attach that exact ZIP to a GitHub Release
-tagged at the tested source commit. Match the ZIP SHA-256 to the artifact
-digest, refresh the installer command and download link for the new build,
-then repeat the install check with the public download enabled.
+Wait for **both** native jobs to pass. Download the exact PKG artifact within
+30 days. Attach it to a GitHub Release tagged at the tested plug-in source
+commit, link the packaging run, then compare the anonymous download SHA-256
+with the workflow digest. A hosted install test does not exercise browser
+quarantine, Finder or Ableton Live on the tester's Mac.
 
 ## Versions, progress, and tester feedback
 
@@ -88,36 +90,36 @@ then repeat the install check with the public download enabled.
 work, and tester feedback. [AGENTS.md](AGENTS.md) tells future AI contributors how
 to maintain it. [CHANGELOG.md](CHANGELOG.md) records changes by release version.
 
-`VERSION` is the source of the release number, currently `0.2.3`. CMake uses it
+`VERSION` is the source of the release number. CMake uses it
 for the plugin's version metadata and visible header. Each GitHub build also gets
 an automatic ID using the workflow run number, rerun attempt, and short commit.
 For example (illustrative):
 
 ```text
-OrbitalPan-v0.2.3-b12.1-abc1234-macOS-Universal.zip
+OrbitalPan-v0.2.4-b12.1-abc1234-macOS-Universal.pkg
 ```
 
 The next push gets a different build number even if VERSION is unchanged.
 Rerunning the same build changes the attempt (`b12.2-abc1234`). These identifiers
 use GitHub's documented [run variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
-The package contains the plug-in and one guide. The workflow appends the
+The intermediate ZIP contains the plug-in and one guide. The workflow appends the
 generated `BUILD-INFO.txt` to `READ-ME-FIRST.txt` so testers can compare the
 build and source commit with the version and build in the plug-in header.
 
-The actual plugin inside that ZIP is named:
+The PKG uses that build's prefix and installs just the plug-in. For example,
 
 ```text
-OrbitalPan-v0.2.3-b12.1-abc1234.vst3
+OrbitalPan-v0.2.4-b12.1-abc1234.vst3
 ```
 
-The version/build appears on the **ZIP, enclosing folder, actual .vst3 bundle,
+The version/build appears on the **PKG, ZIP, enclosing folder, actual .vst3 bundle,
 and plugin header**. CMake's intermediate build output is still `OrbitalPan.vst3`;
 packaging copies it to the versioned name. The executable inside the bundle and
 the internal VST3 ID remain stable so existing projects can use the update.
 
-**Move all older OrbitalPan bundles out of both user/system VST3 folders before
-installing the new one.** A distinct filename does not create an independent
-plugin identity; do not leave several versions in the scanned folders.
+Keep a single OrbitalPan installed. The PKG backs up recognized copies from
+the system and current user's standard VST3 folders. Move copies in custom
+locations outside any scanned folders before installing.
 
 For future product updates, edit VERSION and add a changelog entry (PATCH for
 fixes, MINOR for features). CI generates build identifiers without committing

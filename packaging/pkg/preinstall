@@ -1,0 +1,50 @@
+#!/bin/bash
+# Apple Installer runs this script as root on the startup volume.
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+[[ "$3" == / ]] || { echo "Select the startup disk." >&2; exit 1; }
+
+backup_plugins() {
+    set -euo pipefail
+    local audio="$1/Library/Audio" dir plugin id backup=""
+    # Refuse redirects along the install path, including on a clean install.
+    for dir in "$1/Library" "$audio" "$audio/Plug-Ins" "$audio/Plug-Ins/VST3"; do
+        if [[ -L "$dir" ]]; then
+            echo "Cannot install through a linked directory: $dir" >&2
+            exit 1
+        fi
+    done
+
+    shopt -s nullglob nocaseglob
+    local plugins="$audio/Plug-Ins/VST3"
+    # Also handle a tester copying the entire extracted ZIP folder.
+    for dir in "$plugins" "$plugins"/OrbitalPan-v*-macOS-Universal; do
+        [[ -d "$dir" && ! -L "$dir" ]] || continue
+        for plugin in "$dir"/OrbitalPan*.vst3; do
+            [[ -d "$plugin" && ! -L "$plugin" && ! -L "$plugin/Contents" &&
+               ! -L "$plugin/Contents/Info.plist" && -f "$plugin/Contents/Info.plist" ]] || continue
+            id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plugin/Contents/Info.plist" 2>/dev/null || true)
+            [[ "$id" == com.orbitalaudio.orbitalpan ]] || continue
+            if [[ -z "$backup" || -e "$backup/${plugin##*/}" ]]; then
+                backup=$(mktemp -d "$audio/OrbitalPan-backup.XXXXXX")
+            fi
+            echo "Moving $plugin to $backup"
+            mv "$plugin" "$backup/"
+        done
+    done
+}
+
+# Run the same backup routine as the console user for their own files.
+uid=$(stat -f '%u' /dev/console)
+if [[ "$uid" =~ ^[0-9]+$ && "$uid" -ge 500 ]]; then
+    /usr/bin/sudo -n -H -u "#$uid" /bin/bash -c "$(declare -f backup_plugins)
+        backup_plugins \"\$HOME\""
+fi
+backup_plugins ""
+
+# An unrecognized item at the exact target must never be overwritten.
+target="/Library/Audio/Plug-Ins/VST3/@PLUGIN_NAME@"
+if [[ -e "$target" || -L "$target" ]]; then
+    echo "Move the conflicting item at $target before installing." >&2
+    exit 1
+fi

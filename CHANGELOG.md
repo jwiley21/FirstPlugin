@@ -10,6 +10,13 @@ changes; it does not by itself mean a binary has been published or tested in a D
 - Give the Mac installer build its own version in the filename, plug-in
   metadata and editor so testers can distinguish it from the 0.2.3 ZIP.
   Audio processing, controls and VST3 identity are unchanged.
+- Build a double-clickable PKG from the verified Mac ZIP. Install only the
+  universal VST3 in the system folder. Back up recognized OrbitalPan copies
+  in the system and active user's standard folders, including copies inside
+  an extracted OrbitalPan download folder.
+- Check the installer payload against the tested plug-in and exercise clean
+  installs, upgrades, reinstalls and pluginval on native Intel and Apple
+  silicon runners before publication. The tester PKG is unsigned.
 
 ## 0.2.3 — Mac installation and discovery
 
