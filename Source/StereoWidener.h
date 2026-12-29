@@ -11,9 +11,16 @@ public:
     void setCoefficients(const std::array<double, 6>& c, int rampSamples = 0) noexcept
     {
         target = { c[0] / c[3], c[1] / c[3], c[2] / c[3], c[4] / c[3], c[5] / c[3] };
+        // An identity shelf should never rely on separately rounded feedback
+        // products cancelling exactly, especially with fused multiply-add.
+        identity = std::equal(c.begin(), c.begin() + 3, c.begin() + 3);
         remaining = rampSamples;
         if (remaining == 0)
+        {
             coefficients = target;
+            if (identity)
+                reset();
+        }
         else
             for (size_t i = 0; i < target.size(); ++i)
                 step[i] = (target[i] - coefficients[i]) / remaining;
@@ -34,11 +41,17 @@ public:
         if (remaining > 0)
         {
             if (--remaining == 0)
+            {
                 coefficients = target;
+                if (identity)
+                    reset();
+            }
             else
                 for (size_t i = 0; i < coefficients.size(); ++i)
                     coefficients[i] += step[i];
         }
+        if (identity && remaining == 0)
+            return x;
         const auto& [b0, b1, b2, a1, a2] = coefficients;
         const double y = b0 * x + z1;
         z1 = b1 * x - a1 * y + z2;
@@ -54,6 +67,7 @@ private:
     std::array<double, 5> coefficients { 1, 0, 0, 0, 0 }, target {}, step {};
     double z1 = 0, z2 = 0;
     int remaining = 0;
+    bool identity = true;
 };
 
 // Original mid/side widener. Only an opposite-polarity side signal is added,

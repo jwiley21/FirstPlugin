@@ -12,6 +12,14 @@ constexpr float kShelfFrequencyHz = 2500.0f;
 constexpr float kShelfQ = 0.7f;
 constexpr int kControlInterval = 32;
 constexpr float kMaxReverbWet = 0.35f;   // back distance reverb amount
+
+float readPosition(const std::atomic<float>* parameter) noexcept
+{
+    // A fused multiply-add when snapping -1 + 1000 * 0.001f can leave
+    // a small offset at centre. Snap only the target, never a moving ramp.
+    const auto value = parameter->load();
+    return std::abs(value) < 1.0e-6f ? 0.0f : value;
+}
 }
 
 OrbitalPanAudioProcessor::OrbitalPanAudioProcessor()
@@ -89,8 +97,8 @@ void OrbitalPanAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBl
     depthSmoothed.reset(sampleRate, kSmoothingTimeSeconds);
     mixSmoothed.reset(sampleRate, kSmoothingTimeSeconds);
 
-    posXSmoothed.setCurrentAndTargetValue(*apvts.getRawParameterValue("PosX"));
-    posYSmoothed.setCurrentAndTargetValue(*apvts.getRawParameterValue("PosY"));
+    posXSmoothed.setCurrentAndTargetValue(readPosition(posXParameter));
+    posYSmoothed.setCurrentAndTargetValue(readPosition(posYParameter));
     depthSmoothed.setCurrentAndTargetValue(*apvts.getRawParameterValue("Depth"));
     mixSmoothed.setCurrentAndTargetValue(*apvts.getRawParameterValue("Mix"));
 
@@ -160,8 +168,8 @@ void OrbitalPanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
     }
     scope.push(ScopeBuffer::Source::input, left, right, numSamples);
 
-    posXSmoothed.setTargetValue(posXParameter->load());
-    posYSmoothed.setTargetValue(posYParameter->load());
+    posXSmoothed.setTargetValue(readPosition(posXParameter));
+    posYSmoothed.setTargetValue(readPosition(posYParameter));
     depthSmoothed.setTargetValue(depthParameter->load());
     mixSmoothed.setTargetValue(mixParameter->load());
     widthSmoothed.setTargetValue(widthParameter->load());

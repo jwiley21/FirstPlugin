@@ -85,6 +85,20 @@ void testProcessor()
                             "Neutral processor changed audio");
         }
 
+        // Reproduce the residue from a fused centre calculation even on
+        // hosts where the compiler rounds the multiply and add separately.
+        const float centre = std::fma(1000.0f, 0.001f, -1.0f);
+        processor.apvts.getRawParameterValue("PosX")->store(centre);
+        processor.apvts.getRawParameterValue("PosY")->store(centre);
+        processor.prepareToPlay(rate, 64);
+        juce::AudioBuffer<float> impulse(2, 512);
+        impulse.clear();
+        impulse.setSample(0, 0, 0.3f);
+        processor.processBlock(impulse, midi);
+        require(juce::exactlyEqual(impulse.getSample(0, 0), 0.3f)
+                && juce::exactlyEqual(impulse.getMagnitude(1, 511), 0.0f),
+                "Rounded centre changed an impulse or left a filter tail");
+
         setParameter(processor, "Mix", 0);
         setParameter(processor, "Width", 200);
         setParameter(processor, "PosY", -0.8f);

@@ -17,6 +17,8 @@ changes; it does not by itself mean a binary has been published or tested in a D
   Clear history on source changes and stop repainting after the trail fades.
 - Add regression checks for reset, automation, frequency response, DC
   rejection, source switching and recall of all five parameters.
+- Handle floating-point rounding at the centre of the XY pad and pass
+  audio directly through a neutral shelf once its ramp has finished.
 
 ## 0.2.4 — Mac VST3 installer
 

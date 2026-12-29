@@ -2,9 +2,9 @@
 
 Last updated 2026-12-28. Release history is in CHANGELOG.md.
 
-## Local 0.2.5 engineering update
+## 0.2.5 release checks
 
-- Unpushed. Fixed host reset leakage, invalid input recovery, exact balance
+- Fixed host reset leakage, invalid input recovery, exact balance
   endpoints, shelf automation and bass-filter precision. Improved scope
   phase coverage, scaling, source changes and idle repainting. No layout,
   branding, parameter ID, DSP range or plug-in identity changes.
@@ -12,8 +12,11 @@ Last updated 2026-12-28. Release history is in CHANGELOG.md.
   and pluginval 1.0.4 strictness 10 with three repetitions. Inspected before
   and after previews. The new reset regression failed on 0.2.4 and passed on
   0.2.5. A local probe tracked zero allocations in 12,000 audio callbacks.
-- Windows Application Control blocked juceaide. No native Windows or Mac
-  run, publication or listening test for 0.2.5. Check native builds, audio
+- [First Mac run](https://github.com/jwiley21/FirstPlugin/actions/runs/52416843940)
+  passed the host test but failed exact neutral samples. Added explicit
+  XY centre rounding, identity shelf bypass and a fused-centre impulse test.
+  Retesting before packaging. No 0.2.5 release or listening result yet.
+- Windows Application Control blocked juceaide. Check native Windows, audio
   headroom, automation and Live Set recall before distribution. See the
   [engineering review](QUALITY_REVIEW.md) for measurements and limitations.
 
