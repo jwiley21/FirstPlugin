@@ -2,43 +2,31 @@
 
 Last updated 2026-12-29. Release history is in CHANGELOG.md.
 
-## Windows distribution
+## 0.4.0 public release
 
-- Added a manually dispatched Windows x64 release build with a static runtime,
-  CTest, versioned ZIP, extraction and host testing, pluginval and editor preview.
-  YAML and PowerShell syntax checked locally. Awaiting the first CI build
-  from the same v0.4.0 source as macOS. No audio or identity changes.
-
-## 0.4.0 release (published)
-
-- [v0.4.0](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.4.0) is public and latest: PKG, ZIP and
-  SHA256SUMS.txt from build `b13.1-26cc12a`, tagged at `26cc12a`.
-  [Direct PKG download](https://github.com/jwiley21/FirstPlugin/releases/download/v0.4.0/OrbitalPan-v0.4.0-b13.1-26cc12a-macOS-Universal.pkg).
-- Adds 1.75x default scope zoom, themed -/+ buttons and a website line. Audio
-  processing, parameters and saved state are unchanged since v0.3.0.
-- Passed: [universal build and tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52443692171),
-  [PKG install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52444948028) and
-  [ZIP install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52444951378), the last two
-  on native Intel and Apple silicon. Anonymous downloads matched.
-- Not done: v0.4.0 in Ableton Live, listening, or a Finder/Gatekeeper install.
-  Ask whether loud tracks crowd the rim and the website text is readable.
-
-## 0.3.0 release (published)
-
-- [v0.3.0](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.3.0) is public and latest: PKG, ZIP and
-  SHA256SUMS.txt from build `b12.1-d4cbcf0`, tagged at `d4cbcf0`.
-  [Direct PKG download](https://github.com/jwiley21/FirstPlugin/releases/download/v0.3.0/OrbitalPan-v0.3.0-b12.1-d4cbcf0-macOS-Universal.pkg).
-- Passed: [universal build and tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52437407579),
-  [PKG install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52439844887) and
-  [ZIP install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52439848110), the last two
-  on native Intel (macOS 15) and Apple silicon (macOS 26).
-- Anonymous downloads matched the tested files. PKG payload is byte-identical
-  to the ZIP bundle. Since v0.2.5 the processor, scope buffer and widener
-  sources are unchanged, and bundle identity metadata differs only in version.
-- Not done: v0.3.0 in Ableton Live, listening, automation playback, reopening
-  a 0.2.5 Live Set, Finder/Gatekeeper install, minimum macOS versions.
-- Release access on the Windows machine: `gh` is not installed. API calls use
-  Git Credential Manager's github.com login via `git credential fill`.
+- [v0.4.0](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.4.0) now includes
+  the Mac universal PKG and manual ZIP, Windows x64 ZIP, separate platform
+  checksums and third-party notices. All built from tag v0.4.0 at `26cc12a`.
+  DSP, plug-in IDs, saved state and version were left unchanged for this rollout.
+- Windows `b1.1-26cc12a` passed [CI](https://github.com/jwiley21/FirstPlugin/actions/runs/52456718886).
+  The two CTests passed. A JUCE host scanned the extracted ZIP, loaded
+  v0.4.0, tested neutral and widened audio, recalled state at a different
+  sample rate and opened the editor. Pluginval passed at strictness 5.
+  The rendered editor PNG was reviewed. The workflow YAML and PowerShell
+  steps passed local syntax checks.
+- The tested ZIP matched the anonymous Windows download. The Windows
+  verifier checked the artifact and rejected five modified copies with
+  extra or missing files, incorrect IDs, bad architecture or stale metadata.
+  Use BUILDING.md for future builds. README.md is the public installation guide.
+- Mac `b13.1-26cc12a` passed the [universal build](https://github.com/jwiley21/FirstPlugin/actions/runs/52443692171),
+  [PKG checks](https://github.com/jwiley21/FirstPlugin/actions/runs/52444948028)
+  and [ZIP checks](https://github.com/jwiley21/FirstPlugin/actions/runs/52444951378)
+  on native Intel and Apple silicon. Public PKG and ZIP matched the published
+  digests. The ZIP passed the bundle metadata and permissions check again.
+- No v0.4.0 listening test, Ableton automation/project recall, physical
+  device warning prompts or minimum OS version checks are recorded. Windows
+  and the Mac installer are unsigned. The Mac plug-in is ad-hoc signed and
+  not notarized. No new tester feedback this release.
 
 ## Tester feedback and remaining work
 

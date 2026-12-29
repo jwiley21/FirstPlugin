@@ -1,5 +1,11 @@
 # OrbitalPan engineering review
 
+## 0.4.0 distribution checks
+
+The [current release handoff](PROGRESS.md) records the Windows x64, Intel Mac
+and Apple silicon checks. The historical results below apply to the versions
+named in each section. Automated tests do not cover listening in a DAW.
+
 ## 0.2.5 local verification
 
 The reference build was v0.2.4. Its existing tests passed, but a new test

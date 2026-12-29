@@ -7,8 +7,11 @@ changes; it does not by itself mean a binary has been published or tested in a D
 
 ## 0.4.0 — Scope zoom and website
 
-- Added a Windows x64 packaging and validation workflow for existing release
-  tags. The plug-in sources and version are unchanged.
+- Published the Windows x64 ZIP and checksums alongside the Mac downloads
+  after [Windows host and pluginval checks](https://github.com/jwiley21/FirstPlugin/actions/runs/52456718886).
+  Added a tagged Windows build workflow, ZIP verifier and third-party notices.
+  Moved developer setup to BUILDING.md and updated installation instructions.
+  The plug-in sources and version are unchanged for this packaging update.
 
 - Magnify the stereo cloud 1.75 times by default, with slightly larger dots.
   At that setting, points louder than about -5 dBFS in a band rest on the rim.
