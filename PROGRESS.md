@@ -1,6 +1,13 @@
 # OrbitalPan progress and AI handoff
 
-Last updated 2026-12-28. Release history is in CHANGELOG.md.
+Last updated 2026-12-29. Release history is in CHANGELOG.md.
+
+## Windows distribution
+
+- Added a manually dispatched Windows x64 release build with a static runtime,
+  CTest, versioned ZIP, extraction and host testing, pluginval and editor preview.
+  YAML and PowerShell syntax checked locally. Awaiting the first CI build
+  from the same v0.4.0 source as macOS. No audio or identity changes.
 
 ## 0.4.0 release (published)
 

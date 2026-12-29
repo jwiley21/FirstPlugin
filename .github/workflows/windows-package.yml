@@ -1,0 +1,104 @@
+name: Build and test Windows VST3
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Release tag or full commit to build
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+
+      - name: Build and run regression tests
+        run: |
+          $revision = (git rev-parse HEAD).Substring(0,7)
+          $buildID = "b$env:GITHUB_RUN_NUMBER.$env:GITHUB_RUN_ATTEMPT-$revision"
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          cmake -S . -B build/win -G Ninja -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DORBITALPAN_BUILD_TESTS=ON `
+            -DORBITALPAN_COPY_PLUGIN_AFTER_BUILD=OFF "-DORBITALPAN_BUILD_ID=$buildID"
+          if ($LASTEXITCODE) { throw "Configuration failed" }
+          cmake --build build/win --parallel 3
+          if ($LASTEXITCODE) { throw "Build failed" }
+          ctest --test-dir build/win -C Release --output-on-failure
+
+      - name: Package the VST3 and check the extracted download
+        id: package
+        run: |
+          $generated = 'build/win/generated'
+          $prefix = (Get-Content "$generated/package-prefix.txt" -Raw).Trim()
+          $version = (Get-Content VERSION -Raw).Trim()
+          $folder = "$prefix-Windows-x64"
+          $bundle = "$prefix.vst3"
+          $stage = New-Item -ItemType Directory "build/package/$folder" -Force
+          Copy-Item 'build/win/OrbitalPan_artefacts/Release/VST3/OrbitalPan.vst3' "$stage/$bundle" -Recurse
+          # Windows VST3 hosts resolve the inner module by the bundle's filename.
+          Rename-Item -LiteralPath "$stage/$bundle/Contents/x86_64-win/OrbitalPan.vst3" -NewName $bundle
+          @"
+          Orbital Pan $version | Free stereo VST3 for Windows x64
+          https://www.terrestrialaudio.com/
+
+          1. Quit your DAW and extract the ZIP. Move any older OrbitalPan VST3
+             out of your scanned plug-in folders first.
+          2. Copy the entire folder named $bundle
+             into C:\Program Files\Common Files\VST3
+             Windows may ask for administrator permission to copy it.
+          3. Reopen your DAW, rescan VST3 plug-ins and search for OrbitalPan.
+             Load it on a stereo track. Double-click a dial to reset it.
+
+          Keep the folder and its contents together. This is an unsigned plug-in.
+          Keep security protections enabled and stop if malware is reported.
+          To uninstall, close your DAW and remove the same plug-in folder.
+          "@ | Set-Content "$stage/README.txt"
+          Copy-Item "$generated/BUILD-INFO.txt" $stage
+          $zip = "build/$folder.zip"
+          [IO.Compression.ZipFile]::CreateFromDirectory($stage.FullName, (Join-Path $PWD $zip), 'Optimal', $true)
+          Expand-Archive -LiteralPath $zip -DestinationPath 'build/round trip'
+          $installed = (Resolve-Path "build/round trip/$folder/$bundle").Path
+          $loader = (Get-Content "$generated/plugin-test-path-Release.txt" -Raw).Trim()
+          & $loader $installed $version
+          if ($LASTEXITCODE) { throw "Packaged VST3 failed to load" }
+          Invoke-WebRequest 'https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip' -OutFile build/pluginval.zip
+          if ((Get-FileHash build/pluginval.zip).Hash -ne 'C08E61CE3B96DB41636F8EC7E76F4C7E2C13EBDAC7FA1B5A1F52B4F32EC715AB') { throw "Unexpected pluginval checksum" }
+          Expand-Archive build/pluginval.zip build/pluginval
+          & ./build/pluginval/pluginval.exe --strictness-level 5 --validate "$installed" | Out-Host
+          if ($LASTEXITCODE) { throw "pluginval failed" }
+          Get-FileHash $zip | Format-List
+          "name=$folder.zip" >> $env:GITHUB_OUTPUT
+          "path=$zip" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ steps.package.outputs.path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Render the tested editor
+        run: |
+          $tests = (Get-Content 'build/win/generated/audio-test-path-Release.txt' -Raw).Trim()
+          & $tests "$PWD/build/OrbitalPan.png"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OrbitalPan.png
+          path: build/OrbitalPan.png
+          archive: false
+          if-no-files-found: error
+          retention-days: 30

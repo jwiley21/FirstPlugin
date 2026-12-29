@@ -7,6 +7,9 @@ changes; it does not by itself mean a binary has been published or tested in a D
 
 ## 0.4.0 — Scope zoom and website
 
+- Added a Windows x64 packaging and validation workflow for existing release
+  tags. The plug-in sources and version are unchanged.
+
 - Magnify the stereo cloud 1.75 times by default, with slightly larger dots.
   At that setting, points louder than about -5 dBFS in a band rest on the rim.
 - Add themed - and + buttons under IN/OUT for 1, 1.75, 2.5 and 3.5 times,
