@@ -19,6 +19,7 @@ public:
     void mouseUp(const juce::MouseEvent& event) override;
 
     void setScopeEnabled(bool enabled);
+    void setZoom(float newZoom);
     void clearScope();
     void pushScopeSamples(const ScopeFrame* frames, int numFrames);
     void refreshScope();
@@ -40,6 +41,7 @@ private:
     float currentY = 0.0f; // -1 to +1
 
     bool scopeEnabled = true;
+    float zoom = 1.0f;
     struct ScopePoint
     {
         juce::Point<float> position;
@@ -65,6 +67,7 @@ public:
 private:
     void timerCallback() override;
     void updateScopeSource();
+    void setZoomStep(int step);
     void showHelp(juce::TextButton& button, const juce::String& message);
     void mouseDown(const juce::MouseEvent&) override;
 
@@ -86,6 +89,9 @@ private:
     juce::TextButton scopeSourceToggle;
     juce::TextButton scopeInfo { "i" }, sourceInfo { "i" };
     juce::Label help;
+    juce::TextButton zoomOut { "-" }, zoomIn { "+" };
+    juce::Label zoomLabel;
+    juce::Label websiteLabel;
 
     std::array<ScopeFrame, ScopeConstants::bufferSize> scopeReadBuffer;
     uint32_t displayedStream = 0;

@@ -45,6 +45,10 @@ public:
 
     ScopeBuffer& getScopeBuffer() noexcept { return scope; }
 
+    // Scope zoom chosen in the editor, kept while this instance is loaded.
+    // Display only: not a parameter and not part of the saved state.
+    int scopeZoomStep = 1;
+
 private:
     void updateFiltersAndReverb(float distance, int rampSamples);
 

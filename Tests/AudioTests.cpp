@@ -500,7 +500,36 @@ void testEditorControls()
     require(std::abs(processor.apvts.getRawParameterValue("PosX")->load() - 0.6f) < 0.001f
          && std::abs(processor.apvts.getRawParameterValue("PosY")->load() - 0.8f) < 0.001f,
             "XY drag lost orientation or circle constraint");
+
+    // Zoom is display only: saved settings must not change, the ends must stop,
+    // and the choice must survive closing and reopening the editor.
+    juce::MemoryBlock before, after;
+    processor.getStateInformation(before);
+    auto zoomText = [&]
+    {
+        auto* label = dynamic_cast<juce::Label*>(editor->getComponentAt(482, 169));
+        require(label != nullptr, "Zoom readout missing");
+        return label->getText();
+    };
+    const auto times = juce::String::fromUTF8("\xc3\x97");
+    auto* out = &buttonAt(454, 169);
+    auto* in = &buttonAt(510, 169);
+    require(zoomText() == "1.75" + times && processor.scopeZoomStep == 1, "Wrong default zoom");
+    out->onClick();
+    require(zoomText() == "1" + times && !out->isEnabled() && in->isEnabled(), "Zoom out failed");
+    out->onClick();
+    require(zoomText() == "1" + times, "Zoom passed its minimum");
+    for (int i = 0; i < 5; ++i)
+        in->onClick();
+    require(zoomText() == "3.5" + times && !in->isEnabled() && out->isEnabled(), "Zoom in failed");
+    processor.getStateInformation(after);
+    require(before == after, "Zoom changed the saved state");
+    editor.reset();
+    editor.reset(processor.createEditor());
+    editor->setVisible(true);
+    require(zoomText() == "3.5" + times, "Zoom forgotten after reopening the editor");
     std::cout << "PASS editor hit targets, help, scope toggles, parameter bindings and XY drag\n";
+    std::cout << "PASS scope zoom default, limits, reopen memory and unchanged saved state\n";
 }
 
 void renderPreview(const juce::File& destination)

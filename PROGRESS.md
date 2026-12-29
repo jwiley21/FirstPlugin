@@ -2,6 +2,16 @@
 
 Last updated 2026-12-28. Release history is in CHANGELOG.md.
 
+## 0.4.0 scope zoom and website (local, not committed or published)
+
+- User asked for a bigger cloud, themed -/+ zoom buttons with 1.75x as the
+  default, and a small website line. Editor changes plus one unsaved member in
+  `PluginProcessor.h` that remembers the zoom step. No audio or state changes.
+- Linux x86-64 Docker build passed both CTests, including new zoom checks.
+  Inspected the preview `build/quality/orbital-040.png`.
+- Not built on Mac or tried in Live. Check there that loud tracks do not crowd
+  the rim and that the small website text is readable.
+
 ## 0.3.0 release (published)
 
 - [v0.3.0](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.3.0) is public and latest: PKG, ZIP and

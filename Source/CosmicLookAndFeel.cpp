@@ -112,6 +112,7 @@ CosmicLookAndFeel::Panel::Panel()
 
     g.setColour(Colour(0xff0b0922));
     g.fillRoundedRectangle(887, 179, 161, 128, 10);
+    g.fillRoundedRectangle(930, 320, 68, 44, 18); // behind the zoom readout
     g.setGradientFill(ColourGradient(Colour(0xff080720), 545, 1014,
                                      Colour(0xff090822), 545, 1334, false));
     g.fillRoundedRectangle(112, 1014, 858, 320, 45);
@@ -154,11 +155,14 @@ void CosmicLookAndFeel::drawButtonBackground(Graphics& g, Button& button, const 
     const auto bounds = button.getLocalBounds().toFloat().reduced(1);
     const auto highlight = over || button.hasKeyboardFocus(false);
     g.setColour(fill.brighter(down ? 0.6f : highlight ? 0.22f : 0.0f));
-    if (button.getButtonText() == "i")
+    const auto text = button.getButtonText();
+    if (text == "i" || text == "+" || text == "-")
     {
-        g.fillEllipse(bounds.reduced(2));
-        g.setColour(highlight ? cream : lilac);
-        g.drawEllipse(bounds.reduced(2), 1.1f);
+        const auto disc = bounds.reduced(text == "i" ? 2.0f : 0.5f);
+        const float fade = button.isEnabled() ? 1.0f : 0.35f;
+        g.fillEllipse(disc);
+        g.setColour((highlight && button.isEnabled() ? cream : lilac).withMultipliedAlpha(fade));
+        g.drawEllipse(disc, text == "i" ? 1.1f : 1.4f);
         return;
     }
     g.fillRoundedRectangle(bounds, 6);
@@ -169,6 +173,18 @@ void CosmicLookAndFeel::drawButtonBackground(Graphics& g, Button& button, const 
 void CosmicLookAndFeel::drawButtonText(Graphics& g, TextButton& button, bool, bool)
 {
     const bool info = button.getButtonText() == "i";
+    const auto text = button.getButtonText();
+    if (text == "+" || text == "-")
+    {
+        // Drawn as bars so both signs sit exactly in the centre of the disc.
+        const auto centre = button.getLocalBounds().toFloat().getCentre();
+        const auto bar = Rectangle<float>(10.0f, 2.2f).withCentre(centre);
+        g.setColour(cream.withAlpha(button.isEnabled() ? 1.0f : 0.35f));
+        g.fillRoundedRectangle(bar, 1.0f);
+        if (text == "+")
+            g.fillRoundedRectangle(Rectangle<float>(2.2f, 10.0f).withCentre(centre), 1.0f);
+        return;
+    }
     g.setColour(button.findColour(button.getToggleState() ? TextButton::textColourOnId
                                                          : TextButton::textColourOffId));
     g.setFont(FontOptions(info ? 12.5f : 17.5f, Font::bold));

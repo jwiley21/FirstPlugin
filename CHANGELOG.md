@@ -5,6 +5,16 @@ individual pushes and reruns, even when they have the same semantic version.
 `VERSION` is authoritative for the current source tree. A version entry records
 changes; it does not by itself mean a binary has been published or tested in a DAW.
 
+## 0.4.0 — Scope zoom and website
+
+- Magnify the stereo cloud 1.75 times by default, with slightly larger dots.
+  At that setting, points louder than about -5 dBFS in a band rest on the rim.
+- Add themed - and + buttons under IN/OUT for 1, 1.75, 2.5 and 3.5 times,
+  on a linear scale. The choice lasts while the plug-in instance is loaded.
+  It is not a parameter and is not saved in projects.
+- Add a small www.terrestrialaudio.com line at the bottom of the editor.
+- Audio processing, parameters, saved state and VST3 identity are unchanged.
+
 ## 0.3.0 — Retro cosmic editor
 
 - Use the supplied Terrestrial Audio artwork, add a smoking saucer pilot

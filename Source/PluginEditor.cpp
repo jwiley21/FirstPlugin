@@ -102,6 +102,12 @@ void XYPad::setScopeEnabled(bool enabled)
     clearScope();
 }
 
+void XYPad::setZoom(float newZoom)
+{
+    zoom = newZoom;
+    repaint(getScopeRepaintArea());
+}
+
 void XYPad::clearScope()
 {
     scopeWriteIndex = 0;
@@ -130,11 +136,7 @@ void XYPad::pushScopeSamples(const ScopeFrame* frames, int numFrames)
 
             // Conventional vectorscope: mono is vertical, stereo differences
             // spread horizontally. Colour describes frequency, not position.
-            // Full-scale mono fits the circle. Preserve direction on overload.
-            juce::Point<float> point { (r - l) * 0.5f, (l + r) * 0.5f };
-            const auto length = point.getDistanceFromOrigin();
-            if (length > 1.0f)
-                point /= length;
+            const juce::Point<float> point { (r - l) * 0.5f, (l + r) * 0.5f };
             scopePoints[static_cast<size_t>(scopeWriteIndex)] = { point, now - age, band };
             scopeWriteIndex = (scopeWriteIndex + 1) % capacity;
             scopePointCount = juce::jmin(scopePointCount + 1, capacity);
@@ -240,13 +242,24 @@ void XYPad::drawScope(juce::Graphics& g, const juce::Rectangle<float>& circleBou
         if (age >= ScopeConstants::persistenceSeconds)
             continue;
         const float life = static_cast<float>(1.0 - age / ScopeConstants::persistenceSeconds);
-        const float size = 0.7f + 1.8f * life;
+        const float size = 0.9f + 2.3f * life;
         g.setColour(bandColours[point.band].withAlpha(0.72f * life));
 
-        const float x = centre.x + point.position.x * scopeRadius;
-        const float y = centre.y - point.position.y * scopeRadius;
+        // Linear magnification. Louder points stop at the rim in the same direction.
+        auto position = point.position * zoom;
+        const auto length = position.getDistanceFromOrigin();
+        if (length > 1.0f)
+            position /= length;
+        const float x = centre.x + position.x * scopeRadius;
+        const float y = centre.y - position.y * scopeRadius;
         g.fillEllipse(x - size * 0.5f, y - size * 0.5f, size, size);
     }
+}
+
+namespace
+{
+constexpr std::array<float, 4> zoomSteps { 1.0f, 1.75f, 2.5f, 3.5f };
+constexpr std::array<const char*, 4> zoomNames { "1", "1.75", "2.5", "3.5" };
 }
 
 OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioProcessor& p)
@@ -307,7 +320,7 @@ OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioPr
     depthSlider.setTooltip("Strength of the front/back tone, level and reverb effect.");
     mixSlider.setTooltip("Blend between the original signal and all effects, including Width.");
 
-    for (auto* button : { &scopeToggle, &scopeSourceToggle, &scopeInfo, &sourceInfo })
+    for (auto* button : { &scopeToggle, &scopeSourceToggle, &scopeInfo, &sourceInfo, &zoomOut, &zoomIn })
     {
         button->setColour(juce::TextButton::buttonColourId, juce::Colour(0xff0c0924));
         button->setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff743da2));
@@ -327,6 +340,29 @@ OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioPr
     scopeSourceToggle.setClickingTogglesState(true);
     scopeSourceToggle.setToggleState(false, juce::dontSendNotification);
     scopeSourceToggle.setButtonText("OUT");
+
+    zoomOut.setTitle("Zoom out");
+    zoomIn.setTitle("Zoom in");
+    zoomOut.setTooltip("Zoom the scope out. Changes the picture only, not the sound.");
+    zoomIn.setTooltip("Zoom the scope in. Changes the picture only, not the sound.");
+    zoomOut.onClick = [this] { setZoomStep(audioProcessor.scopeZoomStep - 1); };
+    zoomIn.onClick = [this] { setZoomStep(audioProcessor.scopeZoomStep + 1); };
+    zoomLabel.setName("Scope zoom");
+    zoomLabel.setFont(juce::FontOptions(11.5f, juce::Font::bold));
+    zoomLabel.setColour(juce::Label::textColourId, juce::Colour(0xffffefcc));
+    zoomLabel.setJustificationType(juce::Justification::centred);
+    zoomLabel.setBorderSize(juce::BorderSize<int>(0));
+    addAndMakeVisible(zoomLabel);
+    setZoomStep(audioProcessor.scopeZoomStep);
+
+    websiteLabel.setName("Website");
+    websiteLabel.setText("www.terrestrialaudio.com", juce::dontSendNotification);
+    websiteLabel.setFont(juce::FontOptions(10.0f));
+    websiteLabel.setColour(juce::Label::textColourId, juce::Colour(0xffdba6f7));
+    websiteLabel.setJustificationType(juce::Justification::centred);
+    websiteLabel.setBorderSize(juce::BorderSize<int>(0));
+    addAndMakeVisible(websiteLabel);
+
     scopeInfo.setTitle("About Scope");
     sourceInfo.setTitle("About IN and OUT");
     help.setName("Scope help");
@@ -378,6 +414,10 @@ void OrbitalPanAudioProcessorEditor::paint(juce::Graphics& g)
 void OrbitalPanAudioProcessorEditor::resized()
 {
     using Layout = CosmicLookAndFeel;
+    zoomOut.setBounds(443, 158, 22, 22);
+    zoomLabel.setBounds(465, 158, 34, 22);
+    zoomIn.setBounds(499, 158, 22, 22);
+    websiteLabel.setBounds(171, 682, 201, 14);
     buildLabel.setBounds(86, 61, 70, 16);
     versionLabel.setBounds(375, 61, 40, 16);
     xyPad.setBounds(Layout::padX, Layout::padY, Layout::padSize, Layout::padSize);
@@ -413,6 +453,18 @@ void OrbitalPanAudioProcessorEditor::mouseDown(const juce::MouseEvent& event)
         scopeInfo.setToggleState(false, juce::dontSendNotification);
         sourceInfo.setToggleState(false, juce::dontSendNotification);
     }
+}
+
+void OrbitalPanAudioProcessorEditor::setZoomStep(int step)
+{
+    step = juce::jlimit(0, static_cast<int>(zoomSteps.size()) - 1, step);
+    audioProcessor.scopeZoomStep = step;
+    const auto index = static_cast<size_t>(step);
+    xyPad.setZoom(zoomSteps[index]);
+    zoomLabel.setText(juce::String(zoomNames[index]) + juce::String::fromUTF8("\xc3\x97"),
+                      juce::dontSendNotification);
+    zoomOut.setEnabled(step > 0);
+    zoomIn.setEnabled(index + 1 < zoomSteps.size());
 }
 
 void OrbitalPanAudioProcessorEditor::updateScopeSource()
