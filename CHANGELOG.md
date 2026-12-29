@@ -14,6 +14,9 @@ changes; it does not by itself mean a binary has been published or tested in a D
   shrinks at its measured stereo position. No decorative orbits.
 - Add editor control checks and exercise a richer stereo signal in the
   offscreen preview. DSP, parameters, state and VST3 identity are unchanged.
+- Published [Mac build `b12.1-d4cbcf0`](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.3.0) as a PKG and
+  ZIP with checksums after native Intel and Apple silicon installation and
+  pluginval checks. Not yet tried in Ableton Live.
 
 ## 0.2.5 — Audio and vectorscope fixes
 

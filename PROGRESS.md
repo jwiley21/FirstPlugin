@@ -2,18 +2,22 @@
 
 Last updated 2026-12-28. Release history is in CHANGELOG.md.
 
-## 0.3.0 editor
+## 0.3.0 release (published)
 
-- Local redesign based on the supplied Terrestrial Audio PNG with live
-  planet controls, stereo cloud, smoke and two help buttons. No processor,
-  scope capture, parameter or preset changes.
-- Linux x86-64 with plug-in copying disabled passed both CTests. The
-  editor checks cover help, source switching, scope off/on, dial bindings,
-  reset values, editable inputs and XY drag. Inspected the rendered preview
-  using phase-locked tones and then a multi-partial stereo signal.
-- Pending Mac build, ZIP, native installer checks and publication. Until
-  then the [0.2.5 installer](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.5)
-  remains the last published build. No listening test or Live confirmation.
+- [v0.3.0](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.3.0) is public and latest: PKG, ZIP and
+  SHA256SUMS.txt from build `b12.1-d4cbcf0`, tagged at `d4cbcf0`.
+  [Direct PKG download](https://github.com/jwiley21/FirstPlugin/releases/download/v0.3.0/OrbitalPan-v0.3.0-b12.1-d4cbcf0-macOS-Universal.pkg).
+- Passed: [universal build and tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52437407579),
+  [PKG install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52439844887) and
+  [ZIP install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52439848110), the last two
+  on native Intel (macOS 15) and Apple silicon (macOS 26).
+- Anonymous downloads matched the tested files. PKG payload is byte-identical
+  to the ZIP bundle. Since v0.2.5 the processor, scope buffer and widener
+  sources are unchanged, and bundle identity metadata differs only in version.
+- Not done: v0.3.0 in Ableton Live, listening, automation playback, reopening
+  a 0.2.5 Live Set, Finder/Gatekeeper install, minimum macOS versions.
+- Release access on the Windows machine: `gh` is not installed. API calls use
+  Git Credential Manager's github.com login via `git credential fill`.
 
 ## Tester feedback and remaining work
 
