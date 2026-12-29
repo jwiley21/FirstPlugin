@@ -19,6 +19,9 @@ changes; it does not by itself mean a binary has been published or tested in a D
   rejection, source switching and recall of all five parameters.
 - Handle floating-point rounding at the centre of the XY pad and pass
   audio directly through a neutral shelf once its ramp has finished.
+- Published [Mac build `b11.1-3abb700`](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.5) after native Intel and Apple
+  silicon installation checks. Updated the direct download link and verified
+  the public PKG against the tested artifact.
 
 ## 0.2.4 — Mac VST3 installer
 

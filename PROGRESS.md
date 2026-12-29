@@ -2,63 +2,46 @@
 
 Last updated 2026-12-28. Release history is in CHANGELOG.md.
 
-## 0.2.5 release checks
+## Current Mac tester download
 
-- Fixed host reset leakage, invalid input recovery, exact balance
-  endpoints, shelf automation and bass-filter precision. Improved scope
-  phase coverage, scaling, source changes and idle repainting. No layout,
-  branding, parameter ID, DSP range or plug-in identity changes.
-- Linux x86-64 JUCE 8.0.12 build with installation disabled passed both CTests
-  and pluginval 1.0.4 strictness 10 with three repetitions. Inspected before
-  and after previews. The new reset regression failed on 0.2.4 and passed on
-  0.2.5. A local probe tracked zero allocations in 12,000 audio callbacks.
-- [First Mac run](https://github.com/jwiley21/FirstPlugin/actions/runs/52416843940)
-  passed the host test but failed exact neutral samples. Added explicit
-  XY centre rounding, identity shelf bypass and a fused-centre impulse test.
-  Retesting before packaging. No 0.2.5 release or listening result yet.
-- Windows Application Control blocked juceaide. Check native Windows, audio
-  headroom, automation and Live Set recall before distribution. See the
-  [engineering review](QUALITY_REVIEW.md) for measurements and limitations.
-
-## Current Mac download (0.2.4)
-
-- **[Send this v0.2.4 installer](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.4/OrbitalPan-v0.2.4-b9.1-59ffbe9-macOS-Universal.pkg)**. Pushed, CI-built and
-  [published](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.4). Tag `v0.2.4` points to plug-in source `59ffbe9`.
-  Packaging workflow and scripts at `f3636fe`. Build `b9.1-59ffbe9`.
+- **[Send this v0.2.5 installer](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.5/OrbitalPan-v0.2.5-b11.1-3abb700-macOS-Universal.pkg)**. Pushed, CI-built and
+  [published](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.5). Tag `v0.2.5` points to `3abb700`. Build `b11.1-3abb700`.
+  The anonymous download matched the tested package byte for byte
+  (3,161,266 bytes). SHA-256 `e090a28044f1ae1ff1dc10a53c0132c6ec26b2a2723cf79a302dd44c42d90fcd`.
 - Quit Live, double-click the PKG, authenticate if prompted and reopen Live.
-  No account, ZIP, Terminal or dragging required. Only
-  `OrbitalPan-v0.2.4-b9.1-59ffbe9.vst3` installs to the system VST3 folder.
-  Recognized system and active user copies are moved to `OrbitalPan-backup.*`
-  under the respective Library/Audio folders. DSP, controls and IDs unchanged.
-- Verified anonymous download, 3,158,266 bytes, identical to the tested PKG.
-  CI and GitHub SHA-256
-  `cdf04eeeeb09cd2d6c39a8d8ede4cdaba597736789caad1a7ce9c5f2014cdda6`.
+  Only `OrbitalPan-v0.2.5-b11.1-3abb700.vst3` installs to the system VST3 folder.
+  Recognized OrbitalPan copies in the system and active user's standard
+  VST3 folders move to backups under their respective Library/Audio folders.
+- Unsigned PKG and ad-hoc signed VST3 without Apple notarization. The same
+  verification warning as v0.2.4 may appear. No new Ableton test yet.
 
-## Published 0.2.4 checks
+## 0.2.5 verification
 
-- [Universal Mac build](https://github.com/jwiley21/FirstPlugin/actions/runs/52402877436) passed CTest, Rosetta audio regressions
-  and the extracted ZIP checks. Both slices passed discovery, audio, state
-  restoration at a new sample rate and editor creation. Confirmed executable
-  mode, signature, dependencies, version, class IDs and actual Mach-O minima
-  (Intel 10.13, arm64 11.0).
-- [PKG build and installation tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52404481532) compared the expanded and
-  installed payloads to the tested VST3. Native Intel macOS 15.8.3 and
-  Apple silicon macOS 26.7.3 passed clean install, upgrade with simulated
-  previous copies in both folders and a nested ZIP folder, unrelated ID
-  preservation, reinstall and pluginval level 5.
-- Local YAML, Bash syntax, distribution XML, component plist, simulated
-  backups, ZIP metadata, PKG archive, release tag and digest checks passed.
-  No Windows compilation or DAW listening test performed.
-- Local feedback update matched the screenshot to the published build and
-  passed `git diff --check`. Documentation only, no new binary or CI run.
+- [First Mac run](https://github.com/jwiley21/FirstPlugin/actions/runs/52416843940) failed the exact neutral
+  signal test. Normalized near-zero XY targets, bypassed the identity shelf
+  and added an impulse test for fused rounding. Kept the exact assertions.
+- [Final Mac build](https://github.com/jwiley21/FirstPlugin/actions/runs/52418568479) passed CTest, Rosetta audio tests and
+  host checks on both slices from the extracted ZIP. Verified version, build,
+  signature, executable permissions, class IDs, system libraries and Mach-O
+  minimum versions (Intel 10.13 and Apple silicon 11.0).
+- [Installer checks](https://github.com/jwiley21/FirstPlugin/actions/runs/52419828548) passed clean installation, simulated
+  upgrades, backup, reinstall and pluginval level 5 on native Intel and
+  Apple silicon. Verified PKG metadata and public download against CI.
+- Reproduced the original failure locally with fused multiply-add enabled.
+  Linux x86-64 passed both CTests and pluginval level 10 with three repetitions
+  on the corrected code. Inspected the updated scope preview.
+  The local probe observed zero tracked allocations over 12,000 callbacks.
+  Windows Application Control blocked juceaide. See the [engineering review](QUALITY_REVIEW.md).
+- Confirm headroom, automation, scope switching and Live Set recall on the
+  tester's Mac. No current Windows build, listening test or minimum OS test.
 
 ## Tester feedback and remaining work
 
-- Tester confirmed the direct PKG download, installation and loading in
+- For v0.2.4 the tester confirmed the direct PKG download, installation and loading in
   Ableton Live on his Mac. The editor screenshot shows v0.2.4 / b9.1-59ffbe9.
   Keep the versioned single-file PKG for testing. Playback, automation and
   reopening a saved Live Set still need separate confirmation.
-- Gatekeeper blocked opening the downloaded unsigned PKG. Apple could not
+- Gatekeeper blocked the unsigned v0.2.4 PKG. Apple could not
   verify it for malware. The tester used Privacy & Security > Open Anyway.
   This was a verification warning. The screenshots show no malware detection.
   The VST3 is ad-hoc signed. Neither item is notarized.

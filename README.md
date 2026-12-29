@@ -4,13 +4,13 @@ OrbitalPan is a stereo VST3 audio effect for Ableton Live and other VST3 hosts.
 
 ## Download and install on Mac
 
-**[Download OrbitalPan v0.2.4 for Mac (.pkg)](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.4/OrbitalPan-v0.2.4-b9.1-59ffbe9-macOS-Universal.pkg)** | [Release notes and checksum](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.4)
+**[Download OrbitalPan v0.2.5 for Mac (.pkg)](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.5/OrbitalPan-v0.2.5-b11.1-3abb700-macOS-Universal.pkg)** | [Release notes and checksum](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.5)
 
 1. Quit Ableton Live and any other audio apps.
 2. Double-click the downloaded **.pkg** and follow the installer. Your Mac
    may ask for an administrator password.
 3. Reopen Live and search **Plug-ins** for **OrbitalPan**. Drag it onto an
-   audio track. The header should show **v0.2.4 / b9.1-59ffbe9**.
+   audio track. The header should show **v0.2.5 / b11.1-3abb700**.
 
 **If macOS blocks the installer**, stop and send a screenshot of the exact
 warning. The tester installer is unsigned. The plug-in is ad-hoc signed and
@@ -21,17 +21,16 @@ has no Apple notarization. Keep your Mac security settings enabled.
 Wait for indexing to finish, then search again.
 [See Ableton's troubleshooting guide](https://help.ableton.com/hc/en-us/articles/115000349184-VST-AU-plug-in-doesn-t-appear-in-Live-s-Browser).
 
-The installer places only `OrbitalPan-v0.2.4-b9.1-59ffbe9.vst3` in
+The installer places only `OrbitalPan-v0.2.5-b11.1-3abb700.vst3` in
 `/Library/Audio/Plug-Ins/VST3/` for all users. It moves recognized copies
 from the system and active user's standard VST3 folders to
 `OrbitalPan-backup.*` folders under the corresponding `Library/Audio`.
 
 Targets Intel macOS 10.13+ and Apple silicon macOS 11+. Use Live 10.1+ for
 VST3 or Live 11.1+ for native Apple silicon. Live's OS requirements apply.
-[Mac build and audio tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52402877436) and [installer and pluginval tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52404481532)
-passed. A tester installed v0.2.4 and opened its editor in Ableton Live
-after macOS blocked the unsigned installer and the tester approved it.
-Playback and saved Live Set recall remain unconfirmed.
+[Mac build and audio tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52418568479) and [installer and pluginval tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52419828548)
+passed. A tester confirmed that the previous v0.2.4 installer worked on
+their Mac after Gatekeeper approval. Testing v0.2.5 in Ableton Live is pending.
 
 ## Controls
 

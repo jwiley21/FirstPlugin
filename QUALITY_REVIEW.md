@@ -35,9 +35,9 @@ calls in the test executable. It does not measure DAW scheduling or CPU load.
 - Save, close and reopen a Live Set with automation on all five parameters.
   Check transport stops, jumps and reverb tails, plus IN/OUT and editor
   reopening. Confirm the displayed version before comparing builds.
-- Run native Mac and Windows checks for 0.2.5. Windows Application Control
-  blocked the JUCE build helper locally. No native test or listening result
-  is claimed for this update. See [PROGRESS.md](PROGRESS.md) for packaging.
+- [Mac audio and host tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52418568479) and [native installer checks](https://github.com/jwiley21/FirstPlugin/actions/runs/52419828548)
+  passed on the released build. Windows Application Control blocked the JUCE
+  build helper locally. Windows and listening checks remain open for 0.2.5.
 
 ## Historical 0.2 review
 
