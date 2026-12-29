@@ -4,7 +4,7 @@ OrbitalPan is a stereo VST3 audio effect for Ableton Live and other VST3 hosts.
 
 ## Download and install on Mac
 
-**[Download OrbitalPan v0.3.0 for Mac (.pkg)](https://github.com/jwiley21/FirstPlugin/releases/download/v0.3.0/OrbitalPan-v0.3.0-b12.1-d4cbcf0-macOS-Universal.pkg)** | [ZIP for manual install](https://github.com/jwiley21/FirstPlugin/releases/download/v0.3.0/OrbitalPan-v0.3.0-b12.1-d4cbcf0-macOS-Universal.zip) | [Release notes and checksums](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.3.0)
+**[Download OrbitalPan v0.4.0 for Mac (.pkg)](https://github.com/jwiley21/FirstPlugin/releases/download/v0.4.0/OrbitalPan-v0.4.0-b13.1-26cc12a-macOS-Universal.pkg)** | [ZIP for manual install](https://github.com/jwiley21/FirstPlugin/releases/download/v0.4.0/OrbitalPan-v0.4.0-b13.1-26cc12a-macOS-Universal.zip) | [Release notes and checksums](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.4.0)
 
 1. Quit Ableton Live and any other audio apps.
 2. Double-click the downloaded **.pkg**. The installer is unsigned, so macOS
@@ -12,7 +12,7 @@ OrbitalPan is a stereo VST3 audio effect for Ableton Live and other VST3 hosts.
    **System Settings > Privacy & Security** and click **Open Anyway**.
 3. Follow the installer. Your Mac may ask for an administrator password.
 4. Reopen Live and search **Plug-ins** for **OrbitalPan**. Drag it onto an
-   audio track. The header should show **v0.3.0** and **b12.1-d4cbcf0**.
+   audio track. The header should show **v0.4.0** and **b13.1-26cc12a**.
 
 **If the warning says the file contains malware, will damage your computer or
 is damaged**, stop and send a screenshot. The plug-in is ad-hoc signed and
@@ -23,17 +23,17 @@ nothing is notarized by Apple. Keep your Mac security settings enabled.
 Wait for indexing to finish, then search again.
 [See Ableton's troubleshooting guide](https://help.ableton.com/hc/en-us/articles/115000349184-VST-AU-plug-in-doesn-t-appear-in-Live-s-Browser).
 
-The installer places only `OrbitalPan-v0.3.0-b12.1-d4cbcf0.vst3` in
+The installer places only `OrbitalPan-v0.4.0-b13.1-26cc12a.vst3` in
 `/Library/Audio/Plug-Ins/VST3/` for all users. It moves recognized copies
 from the system and active user's standard VST3 folders to
 `OrbitalPan-backup.*` folders under the corresponding `Library/Audio`.
 
 Targets Intel macOS 10.13+ and Apple silicon macOS 11+. Use Live 10.1+ for
 VST3 or Live 11.1+ for native Apple silicon. Live's OS requirements apply.
-[Mac build and audio tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52437407579), [installer and pluginval tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52439844887)
-and [ZIP install tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52439848110) passed. A tester
+[Mac build and audio tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52443692171), [installer and pluginval tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52444948028)
+and [ZIP install tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52444951378) passed. A tester
 confirmed that the v0.2.4 installer worked on their Mac after Gatekeeper
-approval. Testing v0.3.0 in Ableton Live is pending.
+approval. Testing v0.4.0 in Ableton Live is pending.
 
 ## Controls
 

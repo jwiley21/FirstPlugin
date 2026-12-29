@@ -2,15 +2,19 @@
 
 Last updated 2026-12-28. Release history is in CHANGELOG.md.
 
-## 0.4.0 scope zoom and website (local, not committed or published)
+## 0.4.0 release (published)
 
-- User asked for a bigger cloud, themed -/+ zoom buttons with 1.75x as the
-  default, and a small website line. Editor changes plus one unsaved member in
-  `PluginProcessor.h` that remembers the zoom step. No audio or state changes.
-- Linux x86-64 Docker build passed both CTests, including new zoom checks.
-  Inspected the preview `build/quality/orbital-040.png`.
-- Not built on Mac or tried in Live. Check there that loud tracks do not crowd
-  the rim and that the small website text is readable.
+- [v0.4.0](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.4.0) is public and latest: PKG, ZIP and
+  SHA256SUMS.txt from build `b13.1-26cc12a`, tagged at `26cc12a`.
+  [Direct PKG download](https://github.com/jwiley21/FirstPlugin/releases/download/v0.4.0/OrbitalPan-v0.4.0-b13.1-26cc12a-macOS-Universal.pkg).
+- Adds 1.75x default scope zoom, themed -/+ buttons and a website line. Audio
+  processing, parameters and saved state are unchanged since v0.3.0.
+- Passed: [universal build and tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52443692171),
+  [PKG install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52444948028) and
+  [ZIP install and pluginval](https://github.com/jwiley21/FirstPlugin/actions/runs/52444951378), the last two
+  on native Intel and Apple silicon. Anonymous downloads matched.
+- Not done: v0.4.0 in Ableton Live, listening, or a Finder/Gatekeeper install.
+  Ask whether loud tracks crowd the rim and the website text is readable.
 
 ## 0.3.0 release (published)
 

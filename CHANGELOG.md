@@ -14,6 +14,9 @@ changes; it does not by itself mean a binary has been published or tested in a D
   It is not a parameter and is not saved in projects.
 - Add a small www.terrestrialaudio.com line at the bottom of the editor.
 - Audio processing, parameters, saved state and VST3 identity are unchanged.
+- Published [Mac build `b13.1-26cc12a`](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.4.0) after native
+  Intel and Apple silicon installation and pluginval checks. Not yet tried in
+  Ableton Live.
 
 ## 0.3.0 — Retro cosmic editor
 
