@@ -128,22 +128,46 @@ void XYPad::pushScopeSamples(const ScopeFrame* frames, int numFrames)
     const double now = juce::Time::getMillisecondCounterHiRes() * 0.001;
     for (int i = 0; i < numFrames; ++i)
     {
+        const auto age = (numFrames - 1 - i) / ScopeConstants::targetRateHz;
+        if (age >= ScopeConstants::persistenceSeconds)
+            continue;
         for (size_t band = 0; band < 3; ++band)
         {
+            if (frames[i].power(band) < 0.000001f)
+                continue;
             const float l = frames[i].left[band];
             const float r = frames[i].right[band];
-            if (l * l + r * r < 0.000001f)
-                continue;
 
             // Conventional vectorscope: mono is vertical, stereo differences
             // spread horizontally. Colour describes frequency, not position.
-            const float x = (r - l) * 0.70710678f;
-            const float y = (l + r) * 0.70710678f;
-            scopePoints[static_cast<size_t>(scopeWriteIndex)] = { { x, y }, now, band };
+            // Full-scale mono fits the circle. Preserve direction on overload.
+            juce::Point<float> point { (r - l) * 0.5f, (l + r) * 0.5f };
+            const auto length = point.getDistanceFromOrigin();
+            if (length > 1.0f)
+                point /= length;
+            scopePoints[static_cast<size_t>(scopeWriteIndex)] = { point, now - age, band };
             scopeWriteIndex = (scopeWriteIndex + 1) % capacity;
             scopePointCount = juce::jmin(scopePointCount + 1, capacity);
         }
     }
+}
+
+void XYPad::refreshScope()
+{
+    if (scopePointCount == 0)
+        return;
+
+    const auto now = juce::Time::getMillisecondCounterHiRes() * 0.001;
+    const int capacity = static_cast<int>(scopePoints.size());
+    while (scopePointCount > 0)
+    {
+        const int oldest = (scopeWriteIndex + capacity - scopePointCount) % capacity;
+        if (now - scopePoints[static_cast<size_t>(oldest)].timestamp < ScopeConstants::persistenceSeconds)
+            break;
+        --scopePointCount;
+    }
+    // One final repaint clears the last dot. Idle transports need no more.
+    repaint(getScopeRepaintArea());
 }
 
 juce::Rectangle<int> XYPad::getScopeRepaintArea() const
@@ -200,7 +224,7 @@ juce::Point<float> XYPad::clampToCircle(const juce::Point<float>& position) cons
 
 void XYPad::drawScope(juce::Graphics& g, const juce::Rectangle<float>& circleBounds, float radius)
 {
-    if (!scopeEnabled || scopePointCount < 2 || scopePoints.empty())
+    if (!scopeEnabled || scopePointCount == 0 || scopePoints.empty())
         return;
 
     juce::Graphics::ScopedSaveState state(g);
@@ -211,7 +235,7 @@ void XYPad::drawScope(juce::Graphics& g, const juce::Rectangle<float>& circleBou
     const float scopeRadius = radius * 0.86f;
     const auto centre = circleBounds.getCentre();
     const int capacity = static_cast<int>(scopePoints.size());
-    const int startIndex = (scopePointCount < capacity) ? 0 : scopeWriteIndex;
+    const int startIndex = (scopeWriteIndex + capacity - scopePointCount) % capacity;
     const int count = scopePointCount;
 
     const double now = juce::Time::getMillisecondCounterHiRes() * 0.001;
@@ -315,29 +339,21 @@ OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioPr
 
     scopeToggle.onClick = [this]()
     {
-        audioProcessor.getScopeInputBuffer().discard();
-        audioProcessor.getScopeOutputBuffer().discard();
         xyPad.setScopeEnabled(scopeToggle.getToggleState());
-        audioProcessor.setScopeCaptureEnabled(scopeToggle.getToggleState());
+        updateScopeSource();
     };
 
     scopeSourceToggle.onClick = [this]()
     {
         scopeSourceToggle.setButtonText(scopeSourceToggle.getToggleState() ? "IN" : "OUT");
-        audioProcessor.getScopeInputBuffer().discard();
-        audioProcessor.getScopeOutputBuffer().discard();
-        xyPad.clearScope();
+        updateScopeSource();
     };
 
     depthAttachment = std::make_unique<SliderAttachment>(audioProcessor.apvts, "Depth", depthSlider);
     mixAttachment = std::make_unique<SliderAttachment>(audioProcessor.apvts, "Mix", mixSlider);
 
     widthAttachment = std::make_unique<SliderAttachment>(audioProcessor.apvts, "Width", widthSlider);
-    audioProcessor.getScopeInputBuffer().discard();
-    audioProcessor.getScopeOutputBuffer().discard();
-    audioProcessor.setScopeCaptureEnabled(true);
-
-    startTimerHz(30);
+    updateScopeSource();
 
     setSize(460, 590);
 }
@@ -345,7 +361,7 @@ OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioPr
 OrbitalPanAudioProcessorEditor::~OrbitalPanAudioProcessorEditor()
 {
     stopTimer();
-    audioProcessor.setScopeCaptureEnabled(false);
+    audioProcessor.getScopeBuffer().setSource(ScopeBuffer::Source::off);
 }
 
 void OrbitalPanAudioProcessorEditor::paint(juce::Graphics& g)
@@ -388,23 +404,31 @@ void OrbitalPanAudioProcessorEditor::resized()
     mixSlider.setBounds(controlsArea.reduced(10));
 }
 
+void OrbitalPanAudioProcessorEditor::updateScopeSource()
+{
+    using Source = ScopeBuffer::Source;
+    auto& scope = audioProcessor.getScopeBuffer();
+    const auto enabled = scopeToggle.getToggleState();
+    const auto selected = scopeSourceToggle.getToggleState() ? Source::input : Source::output;
+    scope.setSource(enabled ? selected : Source::off);
+    displayedStream = scope.currentStream();
+    xyPad.clearScope();
+    if (enabled)
+        startTimerHz(30);
+    else
+        stopTimer();
+}
+
 void OrbitalPanAudioProcessorEditor::timerCallback()
 {
-    auto& input = audioProcessor.getScopeInputBuffer();
-    auto& output = audioProcessor.getScopeOutputBuffer();
-    if (!scopeToggle.getToggleState())
+    auto& scope = audioProcessor.getScopeBuffer();
+    const auto stream = scope.currentStream();
+    if (displayedStream != stream)
     {
-        input.discard();
-        output.discard();
-        return;
+        xyPad.clearScope();
+        displayedStream = stream;
     }
-
-    const bool showInput = scopeSourceToggle.getToggleState();
-    auto& selected = showInput ? input : output;
-    auto& other = showInput ? output : input;
-    other.discard();
-    const int pulled = selected.pull(scopeReadBuffer.data(), static_cast<int>(scopeReadBuffer.size()));
+    const int pulled = scope.pull(scopeReadBuffer.data(), static_cast<int>(scopeReadBuffer.size()));
     xyPad.pushScopeSamples(scopeReadBuffer.data(), pulled);
-    // Continue repainting after transport stops so the trail fades to silence.
-    xyPad.repaint(xyPad.getScopeRepaintArea());
+    xyPad.refreshScope();
 }

@@ -8,34 +8,52 @@
 class Biquad
 {
 public:
-    void setCoefficients(const std::array<float, 6>& c) noexcept
+    void setCoefficients(const std::array<double, 6>& c, int rampSamples = 0) noexcept
     {
-        b0 = c[0] / c[3]; b1 = c[1] / c[3]; b2 = c[2] / c[3];
-        a1 = c[4] / c[3]; a2 = c[5] / c[3];
+        target = { c[0] / c[3], c[1] / c[3], c[2] / c[3], c[4] / c[3], c[5] / c[3] };
+        remaining = rampSamples;
+        if (remaining == 0)
+            coefficients = target;
+        else
+            for (size_t i = 0; i < target.size(); ++i)
+                step[i] = (target[i] - coefficients[i]) / remaining;
     }
 
     void prepareHighPass(double sampleRate, float frequency) noexcept
     {
         const auto w = 6.283185307179586 * std::min<double>(frequency, sampleRate * 0.45) / sampleRate;
-        const auto c = static_cast<float>(std::cos(w));
-        const auto alpha = static_cast<float>(std::sin(w) / std::sqrt(2.0));
-        setCoefficients({ (1 + c) * 0.5f, -(1 + c), (1 + c) * 0.5f,
+        const auto c = std::cos(w);
+        const auto alpha = std::sin(w) / std::sqrt(2.0);
+        setCoefficients({ (1 + c) * 0.5, -(1 + c), (1 + c) * 0.5,
                           1 + alpha, -2 * c, 1 - alpha });
         reset();
     }
 
     float process(float x) noexcept
     {
-        const float y = b0 * x + z1;
+        if (remaining > 0)
+        {
+            if (--remaining == 0)
+                coefficients = target;
+            else
+                for (size_t i = 0; i < coefficients.size(); ++i)
+                    coefficients[i] += step[i];
+        }
+        const auto& [b0, b1, b2, a1, a2] = coefficients;
+        const double y = b0 * x + z1;
         z1 = b1 * x - a1 * y + z2;
         z2 = b2 * x - a2 * y;
-        return y;
+        return static_cast<float>(y);
     }
 
     void reset() noexcept { z1 = z2 = 0.0f; }
 
 private:
-    float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
+    // At high sample rates the bass filter poles are close to unity. Keep
+    // the feedback path in double precision even for float audio buffers.
+    std::array<double, 5> coefficients { 1, 0, 0, 0, 0 }, target {}, step {};
+    double z1 = 0, z2 = 0;
+    int remaining = 0;
 };
 
 // Original mid/side widener. Only an opposite-polarity side signal is added,
@@ -54,8 +72,16 @@ public:
             const auto tangent = std::tan(3.141592653589793
                 * std::min<double>(frequencies[i], sampleRate * 0.45) / sampleRate);
             stages[i].coefficient = static_cast<float>((tangent - 1.0) / (tangent + 1.0));
-            stages[i].state = 0;
         }
+        reset();
+    }
+
+    void reset() noexcept
+    {
+        midHighPass.reset();
+        sideHighPass.reset();
+        for (auto& stage : stages)
+            stage.state = 0;
     }
 
     void process(float& left, float& right, float amount) noexcept

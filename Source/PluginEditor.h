@@ -20,6 +20,7 @@ public:
     void setScopeEnabled(bool enabled);
     void clearScope();
     void pushScopeSamples(const ScopeFrame* frames, int numFrames);
+    void refreshScope();
     juce::Rectangle<int> getScopeRepaintArea() const;
 
 private:
@@ -62,6 +63,7 @@ public:
 
 private:
     void timerCallback() override;
+    void updateScopeSource();
 
     OrbitalPanAudioProcessor& audioProcessor;
 
@@ -82,6 +84,7 @@ private:
     juce::TextButton scopeSourceToggle;
 
     std::array<ScopeFrame, ScopeConstants::bufferSize> scopeReadBuffer;
+    uint32_t displayedStream = 0;
     juce::TooltipWindow tooltips { this, 600 };
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;

@@ -29,14 +29,17 @@ from the system and active user's standard VST3 folders to
 Targets Intel macOS 10.13+ and Apple silicon macOS 11+. Use Live 10.1+ for
 VST3 or Live 11.1+ for native Apple silicon. Live's OS requirements apply.
 [Mac build and audio tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52402877436) and [installer and pluginval tests](https://github.com/jwiley21/FirstPlugin/actions/runs/52404481532)
-passed. Testing in Live on the DJ's Mac remains open.
+passed. A tester installed v0.2.4 and opened its editor in Ableton Live
+after macOS blocked the unsigned installer and the tester approved it.
+Playback and saved Live Set recall remain unconfirmed.
 
 ## Controls
 
 Drag the orange point around the circular pad to place the signal from left
 to right and from front to back.
 
-- Left/right uses equal-power stereo panning.
+- Left/right adjusts stereo balance with an equal-power curve. At either edge
+  it mutes the opposite channel before Width and the dry/wet blend.
 - Moving toward the front makes the signal slightly brighter and louder.
 - Moving toward the back makes the signal darker, quieter, and more reverberant.
 - **Depth** controls the strength of the front/back effect.
@@ -46,7 +49,15 @@ to right and from front to back.
 
 Width uses an original phase-decorrelated mid/side algorithm inspired by the functionality of stereo wideners such as [Polyverse Wider](https://polyversemusic.com/products/wider/); it does not reproduce their proprietary algorithm. The added side signal cancels when summed to mono, preserving the mono sum **relative to Width at zero**, including with the other controls active. A fixed 120 Hz high-pass reduces added bass width. This is not a brick-wall bass crossover or a mono bass switch. Widening can increase stereo peaks; leave headroom in the track.
 
-Version 0.2 corrects the old neutral-position gain boost and reverb sample-rate setup. Existing sessions retain their parameter values and load with Width at zero, but their output level/reverb can change because of those fixes. See [QUALITY_REVIEW.md](QUALITY_REVIEW.md) for the audit, validation, and remaining release checks.
+Monitor the output in your DAW, especially when combining front placement,
+off-centre balance and Width. The scope shows stereo shape. Use the DAW's
+meters to check peaks. OrbitalPan leaves gain above 0 dBFS intact in the
+floating-point signal, so leave headroom before export.
+
+Version 0.2 corrected the old neutral gain boost and reverb sample-rate setup.
+Sessions saved before Width was introduced load with Width at zero. Newer
+sessions restore their saved Width. See [QUALITY_REVIEW.md](QUALITY_REVIEW.md)
+for the audit, validation and remaining release checks.
 
 Current project details:
 
@@ -55,7 +66,7 @@ Current project details:
 - Language: C++17
 - Framework: JUCE 8.0.12 (local checkout or pinned CMake download)
 - Windows: 0.2 builds with Visual Studio 2022 and passes the audio regression suite; the previous version was tested in Ableton Live, and 0.2 still needs DAW listening/automation checks
-- macOS: the instructions below target both Apple silicon and Intel Macs, but the target Mac still needs to be tested
+- macOS: the universal installer was tested on Intel and Apple silicon. See [tester feedback and release checks](PROGRESS.md).
 
 ## Preparing future Mac tester downloads
 

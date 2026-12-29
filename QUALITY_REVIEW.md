@@ -1,6 +1,51 @@
-# OrbitalPan 0.2 quality review
+# OrbitalPan engineering review
 
-## Implemented
+## 0.2.5 local verification
+
+The reference build was v0.2.4. Its existing tests passed, but a new test
+found a reverb tail after the host requested a reset. The same sequence now
+returns silence. In the original scope preview, a sustained 10 kHz stereo
+tone collapsed to a few peak positions. The revised preview shows the
+phase relationship with both channels sampled at the same instant.
+
+| Check | Result |
+| --- | --- |
+| Neutral and dry signal | Exact sample equality with the finite test input at neutral and Mix zero. Hard balance fully mutes the opposite channel with Width zero and Mix full. |
+| Tone and level | At full Depth, measured front/back gain was within 0.1 dB of ±3 dB at 80 Hz, ±5 dB at 2.5 kHz and ±7 dB at 12 kHz. Opposite-polarity channels isolate the shelf and level by cancelling the reverb send. |
+| Width | Preserves the mono sum relative to Width zero through balance, depth, reverb and mix automation. For a constant +0.4/-0.4 stereo input at maximum Width, the measured settled residual at 192 kHz fell from about 0.000019 peak to zero at float output precision. |
+| Automation | Identical events in oversized and irregular buffers produced output within 0.000001 per sample with scope off and on. A constant-input front sweep passed the adjacent-sample jump check. |
+| Scope | Passed frequency separation, paired channels, phase coverage, source switching, partial-window reset, queue overflow and disable checks. Reviewed before/after software previews with synthetic tones. |
+| Sessions | All five parameters round-tripped. A preset predating Width reset it to zero. The compiled VST3 loaded through a JUCE host and recalled Width after switching from 48 to 44.1 kHz. |
+
+Both CTests passed on Linux x86-64 with JUCE 8.0.12, GCC, CMake
+RelWithDebInfo and automatic installation disabled. The core DSP tests
+cover 44.1, 48, 96 and 192 kHz. Pluginval 1.0.4 passed at strictness 10
+with three repetitions. A separate local instrumentation run observed
+zero tracked allocations in 12,000 processing callbacks including periodic
+resets. This checked C++ new/new[] and linked malloc, calloc and realloc
+calls in the test executable. It does not measure DAW scheduling or CPU load.
+
+### Listening and release checks
+
+- Check loudness-matched vocals, bass, drums and full mixes in Live. Sweep
+  pan and depth, fold to mono and compare Width to zero at the same settings.
+  Use the DAW meters. With synthetic input bounded by ±0.5, the stress run
+  reached 1.82 peak at one setting. This is one observation, not a maximum.
+  The floating-point path intentionally leaves peaks above unity intact.
+- Save, close and reopen a Live Set with automation on all five parameters.
+  Check transport stops, jumps and reverb tails, plus IN/OUT and editor
+  reopening. Confirm the displayed version before comparing builds.
+- Run native Mac and Windows checks for 0.2.5. Windows Application Control
+  blocked the JUCE build helper locally. No native test or listening result
+  is claimed for this update. See [PROGRESS.md](PROGRESS.md) for packaging.
+
+## Historical 0.2 review
+
+The following findings describe the earlier implementation and its tests.
+The scope now analyses one selected source and varies sampling phase while
+retaining short peaks. The 0.2.5 checks above supersede the older scope notes.
+
+### Implemented
 
 | Finding in 0.1 | Change and practical effect |
 | --- | --- |
@@ -17,7 +62,7 @@
 | Older sessions have no Width parameter | Append Width to the parameter list and migrate absent Width to zero, including when loading an old preset after a newer preset. Existing IDs and order are preserved. |
 | Local and downloaded framework versions differed | Pin the fallback to JUCE 8.0.12, matching the documented local build. Add optional regression tests and an option to build without automatically installing. |
 
-## Verification
+### Verification
 
 Windows x64 Release VST3 built successfully with MSVC 19.44 and JUCE 8.0.12. CTest passed (1 suite, 0 failures), and the software-rendered editor preview was inspected for the three frequency colours and bottom controls. The build was staged separately and did not overwrite the installed plug-in.
 
@@ -32,7 +77,7 @@ The automated suite exercises:
 
 Build and test commands are in the README. A rendered editor preview uses synthetic three-band audio rather than a DAW capture.
 
-## Compatibility and remaining product work
+### Compatibility and remaining product work
 
 The gain and reverb corrections intentionally change the sound of existing sessions: neutral output is about 3 dB lower than the old steady-state output, and reverb timing now follows the host sample rate. Width itself defaults to zero. Compare existing mixes before replacing a release in a production session.
 

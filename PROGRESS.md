@@ -2,7 +2,22 @@
 
 Last updated 2026-12-28. Release history is in CHANGELOG.md.
 
-## Current Mac download
+## Local 0.2.5 engineering update
+
+- Unpushed. Fixed host reset leakage, invalid input recovery, exact balance
+  endpoints, shelf automation and bass-filter precision. Improved scope
+  phase coverage, scaling, source changes and idle repainting. No layout,
+  branding, parameter ID, DSP range or plug-in identity changes.
+- Linux x86-64 JUCE 8.0.12 build with installation disabled passed both CTests
+  and pluginval 1.0.4 strictness 10 with three repetitions. Inspected before
+  and after previews. The new reset regression failed on 0.2.4 and passed on
+  0.2.5. A local probe tracked zero allocations in 12,000 audio callbacks.
+- Windows Application Control blocked juceaide. No native Windows or Mac
+  run, publication or listening test for 0.2.5. Check native builds, audio
+  headroom, automation and Live Set recall before distribution. See the
+  [engineering review](QUALITY_REVIEW.md) for measurements and limitations.
+
+## Current Mac download (0.2.4)
 
 - **[Send this v0.2.4 installer](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.4/OrbitalPan-v0.2.4-b9.1-59ffbe9-macOS-Universal.pkg)**. Pushed, CI-built and
   [published](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.4). Tag `v0.2.4` points to plug-in source `59ffbe9`.
@@ -16,7 +31,7 @@ Last updated 2026-12-28. Release history is in CHANGELOG.md.
   CI and GitHub SHA-256
   `cdf04eeeeb09cd2d6c39a8d8ede4cdaba597736789caad1a7ce9c5f2014cdda6`.
 
-## Checks completed
+## Published 0.2.4 checks
 
 - [Universal Mac build](https://github.com/jwiley21/FirstPlugin/actions/runs/52402877436) passed CTest, Rosetta audio regressions
   and the extracted ZIP checks. Both slices passed discovery, audio, state
@@ -31,17 +46,35 @@ Last updated 2026-12-28. Release history is in CHANGELOG.md.
 - Local YAML, Bash syntax, distribution XML, component plist, simulated
   backups, ZIP metadata, PKG archive, release tag and digest checks passed.
   No Windows compilation or DAW listening test performed.
+- Local feedback update matched the screenshot to the published build and
+  passed `git diff --check`. Documentation only, no new binary or CI run.
 
 ## Tester feedback and remaining work
 
-- The DJ reported a folder opening during a Finder drag, a grey file and
-  possible discovery trouble with earlier downloads. No confirmed binary
-  defect or security warning. Confirm double-click installation, discovery,
-  playback and session recall on his Mac. Minimum OS versions untested.
-- Unsigned PKG, ad-hoc signed VST3, no Apple notarization. CI used the
-  command-line installer. Browser quarantine and Gatekeeper may block a
-  double-click. Keep security settings enabled and collect the exact warning.
+- Tester confirmed the direct PKG download, installation and loading in
+  Ableton Live on his Mac. The editor screenshot shows v0.2.4 / b9.1-59ffbe9.
+  Keep the versioned single-file PKG for testing. Playback, automation and
+  reopening a saved Live Set still need separate confirmation.
+- Gatekeeper blocked opening the downloaded unsigned PKG. Apple could not
+  verify it for malware. The tester used Privacy & Security > Open Anyway.
+  This was a verification warning. The screenshots show no malware detection.
+  The VST3 is ad-hoc signed. Neither item is notarized.
 - For Live 10.1+ (native Apple silicon 11.1+), enable VST3 system folders,
   Option-click Rescan, wait, then search Plug-ins. Keep one copy installed.
   If missing, request the exact step, screenshot, chip, macOS, Live version
   and build. For sound issues include sample rate, buffer and settings.
+
+## Before wider Mac distribution
+
+- Keep direct GitHub downloads. In a protected release workflow, sign the
+  VST3 with Developer ID Application, then the PKG with Developer ID Installer.
+  Use secure timestamps, enable hardened runtime for the plug-in and keep
+  private keys out of the repository. Follow [Apple's notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
+- Submit the final signed PKG with notarytool. Require acceptance, staple
+  and validate the ticket, verify signatures and check Gatekeeper with
+  `spctl --assess --type install --verbose`. Test and hash the stapled file.
+- Test the exact release download in a browser on a clean Mac with default
+  security settings and no previous exception. Double-click in Finder,
+  install without Open Anyway or Terminal, then load in Live and check the
+  build. CI command-line installs do not cover this. Minimum OS versions
+  remain untested.

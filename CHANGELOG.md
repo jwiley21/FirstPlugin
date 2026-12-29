@@ -5,6 +5,19 @@ individual pushes and reruns, even when they have the same semantic version.
 `VERSION` is authoritative for the current source tree. A version entry records
 changes; it does not by itself mean a binary has been published or tested in a DAW.
 
+## 0.2.5 — Audio and vectorscope fixes
+
+- Clear delay lines, filter state and queued scope history on host reset.
+  Reject non-finite input samples before they can contaminate later audio.
+- Make centre balance and hard-pan endpoints exact, interpolate shelf changes
+  during automation and improve the bass filter's internal precision.
+  Keep the existing balance law, Width algorithm, parameters and VST3 IDs.
+- Analyse only the selected scope source. Sample more phases of sustained
+  tones, keep simultaneous stereo pairs and fit full-scale mono in the pad.
+  Clear history on source changes and stop repainting after the trail fades.
+- Add regression checks for reset, automation, frequency response, DC
+  rejection, source switching and recall of all five parameters.
+
 ## 0.2.4 — Mac VST3 installer
 
 - Give the Mac installer build its own version in the filename, plug-in
@@ -19,6 +32,9 @@ changes; it does not by itself mean a binary has been published or tested in a D
   silicon runners before publication. The tester PKG is unsigned.
 - Published `b9.1-59ffbe9` as the v0.2.4 GitHub Release. Updated the README
   to point directly to the verified, account-free PKG download.
+- Documented tester confirmation of installation and editor loading in
+  Ableton Live after a Gatekeeper warning. Recorded signing, notarization
+  and browser installation checks for future releases in PROGRESS.md.
 
 ## 0.2.3 — Mac installation and discovery
 

@@ -12,10 +12,12 @@ public:
     ~OrbitalPanAudioProcessor() override;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void reset() override;
     void releaseResources() override;
 
     bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
 
+    using juce::AudioProcessor::processBlock;
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     juce::AudioProcessorEditor* createEditor() override;
@@ -41,12 +43,10 @@ public:
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
-    ScopeBuffer& getScopeInputBuffer() noexcept { return scopeInputBuffer; }
-    ScopeBuffer& getScopeOutputBuffer() noexcept { return scopeOutputBuffer; }
-    void setScopeCaptureEnabled(bool enabled) noexcept { scopeCaptureEnabled.store(enabled, std::memory_order_relaxed); }
+    ScopeBuffer& getScopeBuffer() noexcept { return scope; }
 
 private:
-    void updateFiltersAndReverb(float posY, float depth);
+    void updateFiltersAndReverb(float distance, int rampSamples);
 
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> posXSmoothed;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> posYSmoothed;
@@ -58,6 +58,8 @@ private:
     Biquad highShelfL, highShelfR;
     StereoWidener widener;
     int controlSamplesRemaining = 0;
+    float lastDistance = 0, lastPan = 0, lastLevelDistance = 0;
+    float leftGain = 1, rightGain = 1, level = 1;
 
     std::atomic<float>* posXParameter = nullptr;
     std::atomic<float>* posYParameter = nullptr;
@@ -71,9 +73,7 @@ private:
 
     double currentSampleRate = 44100.0;
 
-    ScopeBuffer scopeInputBuffer;
-    ScopeBuffer scopeOutputBuffer;
-    std::atomic<bool> scopeCaptureEnabled { false };
+    ScopeBuffer scope;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OrbitalPanAudioProcessor)
 };

@@ -97,18 +97,25 @@ void OrbitalPanAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBl
     widthSmoothed.reset(sampleRate, kSmoothingTimeSeconds);
     widthSmoothed.setCurrentAndTargetValue(widthParameter->load());
 
-    scopeInputBuffer.prepare(sampleRate, samplesPerBlock);
-    scopeOutputBuffer.prepare(sampleRate, samplesPerBlock);
-    highShelfL.reset();
-    highShelfR.reset();
+    scope.prepare(sampleRate, samplesPerBlock);
     widener.prepare(sampleRate);
-    controlSamplesRemaining = 0;
 
     // JUCE Reverb scales its dry setting by two. Configure before preparing so
     // its gain smoothers start at the requested values instead of fading in.
-    updateFiltersAndReverb(posYSmoothed.getCurrentValue(), depthSmoothed.getCurrentValue());
+    reset();
     reverb.setSampleRate(sampleRate);
+}
+
+void OrbitalPanAudioProcessor::reset()
+{
+    // Hosts may flush delay lines without calling prepareToPlay again.
+    highShelfL.reset();
+    highShelfR.reset();
+    widener.reset();
     reverb.reset();
+    scope.reset();
+    controlSamplesRemaining = 0;
+    updateFiltersAndReverb(posYSmoothed.getCurrentValue() * depthSmoothed.getCurrentValue(), 0);
 }
 
 void OrbitalPanAudioProcessor::releaseResources()
@@ -139,9 +146,19 @@ void OrbitalPanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
         return;
 
     const int numSamples = buffer.getNumSamples();
-    const bool captureScope = scopeCaptureEnabled.load(std::memory_order_relaxed);
-    if (captureScope)
-        scopeInputBuffer.push(buffer.getReadPointer(0), buffer.getReadPointer(1), numSamples);
+    if (numSamples == 0)
+        return;
+
+    auto* left = buffer.getWritePointer(0);
+    auto* right = buffer.getWritePointer(1);
+    // Never feed a NaN or infinity into recursive audio or scope filters.
+    // Keep finite floating-point headroom, including samples above 0 dBFS.
+    for (int i = 0; i < numSamples; ++i)
+    {
+        if (!std::isfinite(left[i])) left[i] = 0.0f;
+        if (!std::isfinite(right[i])) right[i] = 0.0f;
+    }
+    scope.push(ScopeBuffer::Source::input, left, right, numSamples);
 
     posXSmoothed.setTargetValue(posXParameter->load());
     posYSmoothed.setTargetValue(posYParameter->load());
@@ -149,8 +166,6 @@ void OrbitalPanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
     mixSmoothed.setTargetValue(mixParameter->load());
     widthSmoothed.setTargetValue(widthParameter->load());
 
-    auto* left = buffer.getWritePointer(0);
-    auto* right = buffer.getWritePointer(1);
     std::array<float, kControlInterval> dryL {}, dryR {};
 
     // Fixed-size chunks handle arbitrary host block sizes without allocating.
@@ -160,7 +175,9 @@ void OrbitalPanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
     {
         if (controlSamplesRemaining == 0)
         {
-            updateFiltersAndReverb(posYSmoothed.getCurrentValue(), depthSmoothed.getCurrentValue());
+            const float distance = posYSmoothed.getCurrentValue() * depthSmoothed.getCurrentValue();
+            if (!juce::exactlyEqual(distance, lastDistance))
+                updateFiltersAndReverb(distance, kControlInterval);
             controlSamplesRemaining = kControlInterval;
         }
         const int count = juce::jmin(controlSamplesRemaining, numSamples - offset);
@@ -182,10 +199,21 @@ void OrbitalPanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
             const float width = widthSmoothed.getNextValue() * 0.01f;
 
             // Equal-power stereo balance, normalised to unity at centre.
-            const float theta = (posX + 1.0f) * (juce::MathConstants<float>::pi / 4.0f);
-            const float leftGain = std::cos(theta) * juce::MathConstants<float>::sqrt2;
-            const float rightGain = std::sin(theta) * juce::MathConstants<float>::sqrt2;
-            const float level = juce::Decibels::decibelsToGain(posY * depth * kMaxLevelDb);
+            if (!juce::exactlyEqual(posX, lastPan))
+            {
+                constexpr auto quarterPi = juce::MathConstants<float>::pi / 4.0f;
+                leftGain = std::sin((1.0f - posX) * quarterPi) * juce::MathConstants<float>::sqrt2;
+                rightGain = std::sin((1.0f + posX) * quarterPi) * juce::MathConstants<float>::sqrt2;
+                if (juce::exactlyEqual(posX, 0.0f))
+                    leftGain = rightGain = 1.0f;
+                lastPan = posX;
+            }
+            const float distance = posY * depth;
+            if (!juce::exactlyEqual(distance, lastLevelDistance))
+            {
+                level = juce::Decibels::decibelsToGain(distance * kMaxLevelDb);
+                lastLevelDistance = distance;
+            }
             float processedL = left[offset + i] * leftGain * level;
             float processedR = right[offset + i] * rightGain * level;
 
@@ -193,15 +221,20 @@ void OrbitalPanAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
             // mono sum even away from the centre of the XY pad.
             widener.process(processedL, processedR, width);
             const auto index = static_cast<size_t>(i);
-            left[offset + i] = mix == 0.0f ? dryL[index] : dryL[index] + (processedL - dryL[index]) * mix;
-            right[offset + i] = mix == 0.0f ? dryR[index] : dryR[index] + (processedR - dryR[index]) * mix;
+            const auto blend = [mix](float dry, float wet)
+            {
+                if (mix <= 0.0f) return dry;
+                if (mix >= 1.0f) return wet;
+                return dry + (wet - dry) * mix;
+            };
+            left[offset + i] = blend(dryL[index], processedL);
+            right[offset + i] = blend(dryR[index], processedR);
         }
         offset += count;
         controlSamplesRemaining -= count;
     }
 
-    if (captureScope)
-        scopeOutputBuffer.push(left, right, numSamples);
+    scope.push(ScopeBuffer::Source::output, left, right, numSamples);
 }
 
 bool OrbitalPanAudioProcessor::hasEditor() const
@@ -267,21 +300,21 @@ juce::AudioProcessorValueTreeState::ParameterLayout OrbitalPanAudioProcessor::cr
     return { params.begin(), params.end() };
 }
 
-void OrbitalPanAudioProcessor::updateFiltersAndReverb(float posY, float depth)
+void OrbitalPanAudioProcessor::updateFiltersAndReverb(float distance, int rampSamples)
 {
     // Tone mapping: front is brighter, back is darker.
-    const float shelfDb = posY * depth * kMaxBrightnessDb;
-    const float shelfGain = juce::Decibels::decibelsToGain(shelfDb);
+    lastDistance = distance;
+    const auto shelfGain = juce::Decibels::decibelsToGain(static_cast<double>(distance) * kMaxBrightnessDb);
 
-    const auto coeffs = juce::dsp::IIR::ArrayCoefficients<float>::makeHighShelf(
+    const auto coeffs = juce::dsp::IIR::ArrayCoefficients<double>::makeHighShelf(
         currentSampleRate, juce::jmin(kShelfFrequencyHz, static_cast<float>(currentSampleRate * 0.45)),
         kShelfQ, shelfGain);
 
-    highShelfL.setCoefficients(coeffs);
-    highShelfR.setCoefficients(coeffs);
+    highShelfL.setCoefficients(coeffs, rampSamples);
+    highShelfR.setCoefficients(coeffs, rampSamples);
 
     // Reverb mapping: more reverb the further "back" the sound is.
-    const float backAmount = juce::jlimit(0.0f, 1.0f, (-posY) * depth);
+    const float backAmount = juce::jlimit(0.0f, 1.0f, -distance);
 
     reverbParams.roomSize = 0.2f + backAmount * 0.5f;
     reverbParams.damping = 0.5f;
