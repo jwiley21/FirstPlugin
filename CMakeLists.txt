@@ -51,6 +51,11 @@ juce_add_plugin(OrbitalPan
 )
 
 juce_generate_juce_header(OrbitalPan)
+juce_add_binary_data(OrbitalPanArtwork
+    NAMESPACE OrbitalPanArtwork
+    HEADER_NAME OrbitalPanArtwork.h
+    SOURCES "Retro cosmic OrbitalPan stereo scope.png")
+set_target_properties(OrbitalPanArtwork PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(OrbitalPan PUBLIC "${PROJECT_BINARY_DIR}/generated")
 
 target_sources(OrbitalPan
@@ -59,6 +64,8 @@ target_sources(OrbitalPan
         Source/PluginProcessor.h
         Source/PluginEditor.cpp
         Source/PluginEditor.h
+        Source/CosmicLookAndFeel.cpp
+        Source/CosmicLookAndFeel.h
         Source/ScopeBuffer.h
         Source/StereoWidener.h
 )
@@ -102,6 +109,7 @@ target_compile_definitions(OrbitalPan
 
 target_link_libraries(OrbitalPan
     PRIVATE
+        OrbitalPanArtwork
         juce::juce_audio_processors
         juce::juce_dsp
         juce::juce_gui_basics

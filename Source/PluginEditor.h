@@ -3,6 +3,7 @@
 #include <vector>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "PluginProcessor.h"
+#include "CosmicLookAndFeel.h"
 
 class XYPad : public juce::Component
 {
@@ -64,8 +65,12 @@ public:
 private:
     void timerCallback() override;
     void updateScopeSource();
+    void showHelp(juce::TextButton& button, const juce::String& message);
+    void mouseDown(const juce::MouseEvent&) override;
 
     OrbitalPanAudioProcessor& audioProcessor;
+    CosmicLookAndFeel theme;
+    juce::SharedResourcePointer<CosmicLookAndFeel::Panel> panel;
 
     XYPad xyPad;
     juce::Label versionLabel;
@@ -75,13 +80,12 @@ private:
     juce::Slider mixSlider;
     juce::Slider widthSlider;
 
-    juce::Label depthLabel;
-    juce::Label mixLabel;
-    juce::Label widthLabel;
     std::array<juce::Label, 3> bandLabels;
 
     juce::TextButton scopeToggle;
     juce::TextButton scopeSourceToggle;
+    juce::TextButton scopeInfo { "i" }, sourceInfo { "i" };
+    juce::Label help;
 
     std::array<ScopeFrame, ScopeConstants::bufferSize> scopeReadBuffer;
     uint32_t displayedStream = 0;

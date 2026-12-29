@@ -50,18 +50,6 @@ void XYPad::paint(juce::Graphics& g)
     juce::Rectangle<float> circleBounds(
         centre.x - radius, centre.y - radius, diameter, diameter);
 
-    g.fillAll(juce::Colours::black);
-
-    g.setColour(juce::Colours::darkgrey);
-    g.fillEllipse(circleBounds);
-
-    g.setColour(juce::Colours::white.withAlpha(0.6f));
-    g.drawEllipse(circleBounds, 2.0f);
-
-    g.setColour(juce::Colours::white.withAlpha(0.15f));
-    g.drawLine(centre.x - radius, centre.y, centre.x + radius, centre.y, 1.0f);
-    g.drawLine(centre.x, centre.y - radius, centre.x, centre.y + radius, 1.0f);
-
     drawScope(g, circleBounds, radius);
 
     auto dot = juce::Point<float>(currentX, currentY);
@@ -70,7 +58,9 @@ void XYPad::paint(juce::Graphics& g)
     const float dotX = centre.x + dot.x * radius;
     const float dotY = centre.y - dot.y * radius;
 
-    g.setColour(juce::Colours::orange);
+    g.setColour(juce::Colour(0xff0b0524));
+    g.fillEllipse(dotX - 7.0f, dotY - 7.0f, 14.0f, 14.0f);
+    g.setColour(juce::Colour(0xffffc839));
     g.fillEllipse(dotX - 6.0f, dotY - 6.0f, 12.0f, 12.0f);
 }
 
@@ -232,7 +222,8 @@ void XYPad::drawScope(juce::Graphics& g, const juce::Rectangle<float>& circleBou
     clip.addEllipse(circleBounds);
     g.reduceClipRegion(clip);
 
-    const float scopeRadius = radius * 0.86f;
+    // Keep the original stereo projection. Independent, fading points only.
+    const float scopeRadius = radius * 0.92f;
     const auto centre = circleBounds.getCentre();
     const int capacity = static_cast<int>(scopePoints.size());
     const int startIndex = (scopeWriteIndex + capacity - scopePointCount) % capacity;
@@ -248,32 +239,35 @@ void XYPad::drawScope(juce::Graphics& g, const juce::Rectangle<float>& circleBou
         const auto age = now - point.timestamp;
         if (age >= ScopeConstants::persistenceSeconds)
             continue;
-        const float alpha = 0.28f * static_cast<float>(1.0 - age / ScopeConstants::persistenceSeconds);
-        g.setColour(bandColours[point.band].withAlpha(alpha));
+        const float life = static_cast<float>(1.0 - age / ScopeConstants::persistenceSeconds);
+        const float size = 0.7f + 1.8f * life;
+        g.setColour(bandColours[point.band].withAlpha(0.72f * life));
 
         const float x = centre.x + point.position.x * scopeRadius;
         const float y = centre.y - point.position.y * scopeRadius;
-        g.fillEllipse(x - 1.2f, y - 1.2f, 2.4f, 2.4f);
+        g.fillEllipse(x - size * 0.5f, y - size * 0.5f, size, size);
     }
 }
 
 OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioProcessor& p)
     : AudioProcessorEditor(&p), audioProcessor(p), xyPad(p.apvts)
 {
+    setOpaque(true);
+    setLookAndFeel(&theme);
     addAndMakeVisible(xyPad);
 
-    versionLabel.setText(juce::String("OrbitalPan v") + OrbitalPanBuildInfo::version, juce::dontSendNotification);
+    versionLabel.setText(juce::String("v") + OrbitalPanBuildInfo::version, juce::dontSendNotification);
     versionLabel.setName("Plugin version");
-    versionLabel.setFont(juce::FontOptions(15.0f));
-    versionLabel.setJustificationType(juce::Justification::centredLeft);
-    addAndMakeVisible(versionLabel);
-
-    buildLabel.setText(juce::String("Build ") + OrbitalPanBuildInfo::buildId, juce::dontSendNotification);
+    buildLabel.setText(OrbitalPanBuildInfo::buildId, juce::dontSendNotification);
     buildLabel.setName("Plugin build");
-    buildLabel.setFont(juce::FontOptions(12.0f));
-    buildLabel.setColour(juce::Label::textColourId, juce::Colours::lightgrey);
-    buildLabel.setJustificationType(juce::Justification::centredRight);
-    addAndMakeVisible(buildLabel);
+    for (auto* label : { &versionLabel, &buildLabel })
+    {
+        label->setFont(juce::FontOptions(10.5f));
+        label->setColour(juce::Label::textColourId, juce::Colour(0xffdba6f7));
+        label->setJustificationType(juce::Justification::centred);
+        label->setBorderSize(juce::BorderSize<int>(0));
+        addAndMakeVisible(label);
+    }
     const auto buildDetails = juce::String("Version: ") + OrbitalPanBuildInfo::version
         + "\nBuild: " + OrbitalPanBuildInfo::buildId
         + "\nSource: " + OrbitalPanBuildInfo::sourceCommit
@@ -281,34 +275,29 @@ OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioPr
     versionLabel.setTooltip(buildDetails);
     buildLabel.setTooltip(buildDetails);
 
-    depthSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    depthSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 60, 20);
-    addAndMakeVisible(depthSlider);
-
-    mixSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    mixSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 60, 20);
-    addAndMakeVisible(mixSlider);
-
-    widthSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    widthSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 80, 20);
+    for (auto* slider : { &depthSlider, &widthSlider, &mixSlider })
+    {
+        slider->setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+        slider->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 90, 26);
+        addAndMakeVisible(slider);
+    }
+    depthSlider.setName("Depth");
+    mixSlider.setName("Mix");
+    depthSlider.setColour(juce::Slider::thumbColourId, juce::Colour(0xffb671df));
+    widthSlider.setColour(juce::Slider::thumbColourId, juce::Colour(0xffff926d));
+    mixSlider.setColour(juce::Slider::thumbColourId, juce::Colour(0xff35bbce));
     widthSlider.setTextValueSuffix(" %");
     widthSlider.setNumDecimalPlacesToDisplay(1);
     widthSlider.setDoubleClickReturnValue(true, 0.0);
     widthSlider.setTooltip("Added stereo width: 0% is unchanged, 200% is maximum. Preserves the mono sum; protects deep bass.");
     widthSlider.setName("Stereo width");
-    addAndMakeVisible(widthSlider);
 
-    widthLabel.setText("Width", juce::dontSendNotification);
-    widthLabel.setJustificationType(juce::Justification::centred);
-    widthLabel.attachToComponent(&widthSlider, false);
-    addAndMakeVisible(widthLabel);
-
+    // The legend is printed on the panel. Retain its tooltips and accessible names.
     const std::array<juce::String, 3> bandNames { "LOW < 250 Hz", "MID 250 Hz - 4 kHz", "HIGH > 4 kHz" };
     for (size_t i = 0; i < bandLabels.size(); ++i)
     {
-        bandLabels[i].setText(bandNames[i], juce::dontSendNotification);
-        bandLabels[i].setColour(juce::Label::textColourId, bandColours[i]);
-        bandLabels[i].setJustificationType(juce::Justification::centred);
+        bandLabels[i].setName(bandNames[i]);
+        bandLabels[i].setTitle(bandNames[i]);
         bandLabels[i].setTooltip("Frequency bands overlap smoothly at the crossover frequencies. The cloud shows stereo shape, not physical front/back location.");
         addAndMakeVisible(bandLabels[i]);
     }
@@ -317,25 +306,40 @@ OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioPr
     mixSlider.setDoubleClickReturnValue(true, 1.0);
     depthSlider.setTooltip("Strength of the front/back tone, level and reverb effect.");
     mixSlider.setTooltip("Blend between the original signal and all effects, including Width.");
-    depthLabel.setText("Depth", juce::dontSendNotification);
-    depthLabel.setJustificationType(juce::Justification::centred);
-    depthLabel.attachToComponent(&depthSlider, false);
-    addAndMakeVisible(depthLabel);
 
-    mixLabel.setText("Mix", juce::dontSendNotification);
-    mixLabel.setJustificationType(juce::Justification::centred);
-    mixLabel.attachToComponent(&mixSlider, false);
-    addAndMakeVisible(mixLabel);
-
+    for (auto* button : { &scopeToggle, &scopeSourceToggle, &scopeInfo, &sourceInfo })
+    {
+        button->setColour(juce::TextButton::buttonColourId, juce::Colour(0xff0c0924));
+        button->setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff743da2));
+        button->setColour(juce::TextButton::textColourOffId, juce::Colour(0xffffefcc));
+        button->setColour(juce::TextButton::textColourOnId, juce::Colour(0xffffefcc));
+        button->setMouseCursor(juce::MouseCursor::PointingHandCursor);
+        addAndMakeVisible(button);
+    }
+    scopeToggle.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff0c0924));
+    scopeToggle.setColour(juce::TextButton::textColourOffId, juce::Colour(0xff877b9d));
+    scopeSourceToggle.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff743da2));
+    scopeSourceToggle.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff315b83));
     scopeToggle.setButtonText("Scope");
     scopeToggle.setClickingTogglesState(true);
     scopeToggle.setToggleState(true, juce::dontSendNotification);
-    addAndMakeVisible(scopeToggle);
 
     scopeSourceToggle.setClickingTogglesState(true);
     scopeSourceToggle.setToggleState(false, juce::dontSendNotification);
     scopeSourceToggle.setButtonText("OUT");
-    addAndMakeVisible(scopeSourceToggle);
+    scopeInfo.setTitle("About Scope");
+    sourceInfo.setTitle("About IN and OUT");
+    help.setName("Scope help");
+    help.setJustificationType(juce::Justification::centred);
+    help.setColour(juce::Label::backgroundColourId, juce::Colour(0xff21143c));
+    help.setColour(juce::Label::textColourId, juce::Colour(0xffffefcc));
+    help.setColour(juce::Label::outlineColourId, juce::Colour(0xffd68af5));
+    help.setFont(juce::FontOptions(14.0f));
+    addChildComponent(help);
+    addMouseListener(this, true);
+
+    scopeInfo.onClick = [this] { showHelp(scopeInfo, "Show or hide the stereo cloud."); };
+    sourceInfo.onClick = [this] { showHelp(sourceInfo, "IN is before effects. OUT is after."); };
 
     scopeToggle.onClick = [this]()
     {
@@ -355,53 +359,60 @@ OrbitalPanAudioProcessorEditor::OrbitalPanAudioProcessorEditor(OrbitalPanAudioPr
     widthAttachment = std::make_unique<SliderAttachment>(audioProcessor.apvts, "Width", widthSlider);
     updateScopeSource();
 
-    setSize(460, 590);
+    setSize(CosmicLookAndFeel::width, CosmicLookAndFeel::height);
 }
 
 OrbitalPanAudioProcessorEditor::~OrbitalPanAudioProcessorEditor()
 {
     stopTimer();
+    removeMouseListener(this);
+    setLookAndFeel(nullptr);
     audioProcessor.getScopeBuffer().setSource(ScopeBuffer::Source::off);
 }
 
 void OrbitalPanAudioProcessorEditor::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colours::black);
+    g.drawImage(panel->image, getLocalBounds().toFloat());
 }
 
 void OrbitalPanAudioProcessorEditor::resized()
 {
-    auto bounds = getLocalBounds().reduced(12);
-    auto header = bounds.removeFromTop(30);
-    versionLabel.setBounds(header.removeFromLeft(180));
-    buildLabel.setBounds(header);
+    using Layout = CosmicLookAndFeel;
+    buildLabel.setBounds(86, 61, 70, 16);
+    versionLabel.setBounds(375, 61, 40, 16);
+    xyPad.setBounds(Layout::padX, Layout::padY, Layout::padSize, Layout::padSize);
+    for (size_t i = 0; i < bandLabels.size(); ++i)
+        bandLabels[i].setBounds(15, 410 + (int) i * 19, i == 1 ? 129 : 97, 19);
 
-    auto controlsArea = bounds.removeFromBottom(136);
-    bounds.removeFromBottom(22); // Space for the knob labels.
-    auto legend = bounds.removeFromBottom(26);
-    const int legendWidth = legend.getWidth() / 3;
-    for (auto& label : bandLabels)
-        label.setBounds(legend.removeFromLeft(legendWidth));
-    xyPad.setBounds(bounds);
+    scopeToggle.setBounds(443, 90, 78, 28);
+    scopeSourceToggle.setBounds(443, 124, 78, 28);
+    scopeInfo.setBounds(521, 94, 20, 20);
+    sourceInfo.setBounds(521, 128, 20, 20);
 
-    const auto padBounds = xyPad.getBounds();
-    const int toggleWidth = 60;
-    const int toggleHeight = 22;
-    const int toggleMargin = 8;
+    const std::array<juce::Slider*, 3> sliders { &depthSlider, &widthSlider, &mixSlider };
+    for (size_t i = 0; i < sliders.size(); ++i)
+        sliders[i]->setBounds(Layout::dialCentres[i] - 73, Layout::dialY - 68, 146, 130 + 26);
+}
 
-    juce::Rectangle<int> toggleArea(
-        padBounds.getRight() - toggleWidth - toggleMargin,
-        padBounds.getY() + toggleMargin,
-        toggleWidth,
-        toggleHeight);
+void OrbitalPanAudioProcessorEditor::showHelp(juce::TextButton& button, const juce::String& message)
+{
+    const bool open = ! button.getToggleState();
+    scopeInfo.setToggleState(open && &button == &scopeInfo, juce::dontSendNotification);
+    sourceInfo.setToggleState(open && &button == &sourceInfo, juce::dontSendNotification);
+    help.setText(message, juce::dontSendNotification);
+    help.setBounds(219, button.getY() - 4, 216, 28);
+    help.setVisible(open);
+    help.toFront(false);
+}
 
-    scopeToggle.setBounds(toggleArea);
-    scopeSourceToggle.setBounds(toggleArea.translated(0, toggleHeight + 6));
-
-    const int controlWidth = controlsArea.getWidth() / 3;
-    depthSlider.setBounds(controlsArea.removeFromLeft(controlWidth).reduced(10));
-    widthSlider.setBounds(controlsArea.removeFromLeft(controlWidth).reduced(10));
-    mixSlider.setBounds(controlsArea.reduced(10));
+void OrbitalPanAudioProcessorEditor::mouseDown(const juce::MouseEvent& event)
+{
+    if (help.isVisible() && event.eventComponent != &scopeInfo && event.eventComponent != &sourceInfo)
+    {
+        help.setVisible(false);
+        scopeInfo.setToggleState(false, juce::dontSendNotification);
+        sourceInfo.setToggleState(false, juce::dontSendNotification);
+    }
 }
 
 void OrbitalPanAudioProcessorEditor::updateScopeSource()

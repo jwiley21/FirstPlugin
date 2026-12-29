@@ -2,38 +2,18 @@
 
 Last updated 2026-12-28. Release history is in CHANGELOG.md.
 
-## Current Mac tester download
+## 0.3.0 editor
 
-- **[Send this v0.2.5 installer](https://github.com/jwiley21/FirstPlugin/releases/download/v0.2.5/OrbitalPan-v0.2.5-b11.1-3abb700-macOS-Universal.pkg)**. Pushed, CI-built and
-  [published](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.5). Tag `v0.2.5` points to `3abb700`. Build `b11.1-3abb700`.
-  The anonymous download matched the tested package byte for byte
-  (3,161,266 bytes). SHA-256 `e090a28044f1ae1ff1dc10a53c0132c6ec26b2a2723cf79a302dd44c42d90fcd`.
-- Quit Live, double-click the PKG, authenticate if prompted and reopen Live.
-  Only `OrbitalPan-v0.2.5-b11.1-3abb700.vst3` installs to the system VST3 folder.
-  Recognized OrbitalPan copies in the system and active user's standard
-  VST3 folders move to backups under their respective Library/Audio folders.
-- Unsigned PKG and ad-hoc signed VST3 without Apple notarization. The same
-  verification warning as v0.2.4 may appear. No new Ableton test yet.
-
-## 0.2.5 verification
-
-- [First Mac run](https://github.com/jwiley21/FirstPlugin/actions/runs/52416843940) failed the exact neutral
-  signal test. Normalized near-zero XY targets, bypassed the identity shelf
-  and added an impulse test for fused rounding. Kept the exact assertions.
-- [Final Mac build](https://github.com/jwiley21/FirstPlugin/actions/runs/52418568479) passed CTest, Rosetta audio tests and
-  host checks on both slices from the extracted ZIP. Verified version, build,
-  signature, executable permissions, class IDs, system libraries and Mach-O
-  minimum versions (Intel 10.13 and Apple silicon 11.0).
-- [Installer checks](https://github.com/jwiley21/FirstPlugin/actions/runs/52419828548) passed clean installation, simulated
-  upgrades, backup, reinstall and pluginval level 5 on native Intel and
-  Apple silicon. Verified PKG metadata and public download against CI.
-- Reproduced the original failure locally with fused multiply-add enabled.
-  Linux x86-64 passed both CTests and pluginval level 10 with three repetitions
-  on the corrected code. Inspected the updated scope preview.
-  The local probe observed zero tracked allocations over 12,000 callbacks.
-  Windows Application Control blocked juceaide. See the [engineering review](QUALITY_REVIEW.md).
-- Confirm headroom, automation, scope switching and Live Set recall on the
-  tester's Mac. No current Windows build, listening test or minimum OS test.
+- Local redesign based on the supplied Terrestrial Audio PNG with live
+  planet controls, stereo cloud, smoke and two help buttons. No processor,
+  scope capture, parameter or preset changes.
+- Linux x86-64 with plug-in copying disabled passed both CTests. The
+  editor checks cover help, source switching, scope off/on, dial bindings,
+  reset values, editable inputs and XY drag. Inspected the rendered preview
+  using phase-locked tones and then a multi-partial stereo signal.
+- Pending Mac build, ZIP, native installer checks and publication. Until
+  then the [0.2.5 installer](https://github.com/jwiley21/FirstPlugin/releases/tag/v0.2.5)
+  remains the last published build. No listening test or Live confirmation.
 
 ## Tester feedback and remaining work
 

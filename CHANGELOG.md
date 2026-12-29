@@ -5,6 +5,16 @@ individual pushes and reruns, even when they have the same semantic version.
 `VERSION` is authoritative for the current source tree. A version entry records
 changes; it does not by itself mean a binary has been published or tested in a DAW.
 
+## 0.3.0 — Retro cosmic editor
+
+- Use the supplied Terrestrial Audio artwork, add a smoking saucer pilot
+  and move the three planet dials with their parameters. Keep editable
+  values, reset gestures, frequency legend and build identification.
+- Add clickable help beside Scope and IN/OUT. Each live point fades and
+  shrinks at its measured stereo position. No decorative orbits.
+- Add editor control checks and exercise a richer stereo signal in the
+  offscreen preview. DSP, parameters, state and VST3 identity are unchanged.
+
 ## 0.2.5 — Audio and vectorscope fixes
 
 - Clear delay lines, filter state and queued scope history on host reset.

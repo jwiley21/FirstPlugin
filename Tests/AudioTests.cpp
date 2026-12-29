@@ -435,10 +435,77 @@ void testScopeSwitching()
     std::cout << "PASS scope phase coverage, IN/OUT switching, disable and reset\n";
 }
 
+void testEditorControls()
+{
+    OrbitalPanAudioProcessor processor;
+    processor.prepareToPlay(48000, 512);
+    std::unique_ptr<juce::AudioProcessorEditor> editor(processor.createEditor());
+    editor->setVisible(true);
+    auto buttonAt = [&](int x, int y) -> juce::TextButton&
+    {
+        auto* button = dynamic_cast<juce::TextButton*>(editor->getComponentAt(x, y));
+        require(button != nullptr, "Scope button hidden or unreachable");
+        return *button;
+    };
+    auto& scope = buttonAt(482, 104);
+    auto& source = buttonAt(482, 138);
+    auto& scopeInfo = buttonAt(531, 104);
+    auto& sourceInfo = buttonAt(531, 138);
+    auto& buffer = processor.getScopeBuffer();
+    const auto stream = buffer.currentStream();
+    scopeInfo.onClick();
+    auto* help = dynamic_cast<juce::Label*>(editor->getComponentAt(300, 104));
+    require(help != nullptr && help->getText().contains("stereo"), "Missing scope help");
+    sourceInfo.onClick();
+    require(help->isVisible() && help->getText().contains("OUT"), "Missing source help");
+    sourceInfo.onClick();
+    require(!help->isVisible() && buffer.currentStream() == stream, "Help changed scope capture");
+    require(scope.getToggleState() && source.getButtonText() == "OUT", "Wrong initial scope controls");
+    source.setToggleState(true, juce::sendNotificationSync);
+    require(source.getButtonText() == "IN" && buffer.currentStream() != stream, "IN switch failed");
+    scope.setToggleState(false, juce::sendNotificationSync);
+    juce::AudioBuffer<float> audio(2, 512);
+    juce::MidiBuffer midi;
+    audio.clear();
+    processor.processBlock(audio, midi);
+    ScopeFrame frame;
+    require(buffer.pull(&frame, 1) == 0, "Scope did not stop");
+    scope.setToggleState(true, juce::sendNotificationSync);
+    processor.processBlock(audio, midi);
+    require(buffer.pull(&frame, 1) == 1, "Scope did not resume");
+
+    auto checkDial = [&](int x, const char* id, double value, double reset)
+    {
+        auto* dial = dynamic_cast<juce::Slider*>(editor->getComponentAt(x, 575));
+        require(dial != nullptr && dial->isTextBoxEditable(), "Dial or editable value missing");
+        require(std::abs(dial->getDoubleClickReturnValue() - reset) < 0.001, "Dial reset changed");
+        dial->setValue(value, juce::sendNotificationSync);
+        require(std::abs(processor.apvts.getRawParameterValue(id)->load() - value) < 0.001,
+                "Wrong parameter attached to dial");
+        setParameter(processor, id, (float) reset);
+        require(std::abs(dial->getValue() - reset) < 0.001, "Dial missed parameter update");
+    };
+    checkDial(124, "Depth", 0.25, 0.5);
+    checkDial(271, "Width", 135.5, 0);
+    checkDial(418, "Mix", 0.8, 1);
+    auto* pad = dynamic_cast<XYPad*>(editor->getComponentAt(267, 274));
+    require(pad != nullptr, "XY pad unreachable");
+    const auto centre = pad->getLocalBounds().toFloat().getCentre();
+    const juce::MouseEvent click(juce::Desktop::getInstance().getMainMouseSource(), centre,
+        juce::ModifierKeys::leftButtonModifier, 1, 0, 0, 0, 0, pad, pad, {}, centre, {}, 1, false);
+    pad->mouseDown(click);
+    const auto drag = click.withNewPosition(centre.translated(300, -400));
+    pad->mouseDrag(drag);
+    pad->mouseUp(drag);
+    require(std::abs(processor.apvts.getRawParameterValue("PosX")->load() - 0.6f) < 0.001f
+         && std::abs(processor.apvts.getRawParameterValue("PosY")->load() - 0.8f) < 0.001f,
+            "XY drag lost orientation or circle constraint");
+    std::cout << "PASS editor hit targets, help, scope toggles, parameter bindings and XY drag\n";
+}
+
 void renderPreview(const juce::File& destination)
 {
     OrbitalPanAudioProcessor processor;
-    setParameter(processor, "Width", 110);
     processor.prepareToPlay(48000, 512);
     std::unique_ptr<juce::AudioProcessorEditor> editor(processor.createEditor());
     juce::AudioBuffer<float> audio(2, 512);
@@ -450,8 +517,12 @@ void renderPreview(const juce::File& destination)
             const double time = (block * 512 + i) / 48000.0;
             const auto tone = [time](double hz, double phase)
             { return static_cast<float>(std::sin(juce::MathConstants<double>::twoPi * hz * time + phase)); };
-            audio.setSample(0, i, 0.38f * tone(80, 0) + 0.26f * tone(1000, 0) + 0.23f * tone(10000, 0));
-            audio.setSample(1, i, 0.38f * tone(80, 0) + 0.33f * tone(1000, 0.7) + 0.25f * tone(10000, 1.7));
+            // Multiple partials per band exercise the cloud at default settings.
+            const float bass = 0.35f * tone(83, 0) + 0.16f * tone(137, 0);
+            audio.setSample(0, i, bass + 0.25f * tone(991, 0) + 0.13f * tone(1747, 0)
+                                  + 0.18f * tone(9781, 0) + 0.12f * tone(7103, 0));
+            audio.setSample(1, i, bass + 0.31f * tone(991, 0.7) + 0.17f * tone(1439, 0)
+                                  + 0.24f * tone(9781, 1.7) + 0.14f * tone(8669, 0));
         }
         processor.processBlock(audio, midi);
     }
@@ -497,6 +568,7 @@ int main(int argc, char** argv)
         testGainAndBass();
         testToneAndAutomation();
         testScopeSwitching();
+        testEditorControls();
         if (argc > 1)
             renderPreview(juce::File(juce::String::fromUTF8(argv[1])));
         std::cout << "All audio regression tests passed.\n";
